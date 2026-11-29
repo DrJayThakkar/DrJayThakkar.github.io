@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Travel Hospitalist Availability Form</title>
+<style>
+  :root{
+    /* Meridian Health brand palette */
+    --navy:#1A365D;
+    --accent:#0F766E;        /* Meridian Health primary action */
+    --accent-strong:#0B5A54; /* hover */
+    --accent-soft:#2A9D8F;   /* Meridian Health orange */
+    --green:#17B26A;         /* ON / available */
+    --green-bg:#D6F5E3;
+    --amber:#D97706;         /* potentially available */
+    --amber-bg:#FFE4CC;
+    --off-bg:#1d2733;        /* OFF days = black */
+    --line:#d7dce3;
+    --ink:#1d2733;
+    --muted:#5d6b7a;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:#eef1f5;line-height:1.5;}
+  .wrap{max-width:920px;margin:0 auto;padding:24px 16px 90px}
+  header.bar{background:linear-gradient(135deg,#2A9D8F 0%,#0F766E 55%,#0B5A54 100%);
+    color:#fff;border-radius:var(--radius);padding:22px 24px;margin-bottom:18px;
+    box-shadow:0 4px 14px rgba(255,119,0,.22);}
+  header.bar .brandrow{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+  header.bar .logo{background:#fff;border-radius:12px;padding:8px 10px;flex:none;
+    display:flex;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+  header.bar .logo svg{display:block;height:42px;width:auto}
+  header.bar h1{margin:0;font-size:1.45rem;line-height:1.2}
+  header.bar .tagline{margin:2px 0 0;color:#fff;opacity:.95;font-size:.95rem;font-weight:600}
+  header.bar p{margin:0;color:#fff;font-size:.95rem;opacity:.95}
+  #hdrMonth{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  #hdrMonth .month-badge{background:#fff;color:var(--accent-strong);font-weight:800;
+    font-size:1.2rem;padding:6px 16px;border-radius:999px;letter-spacing:.01em;
+    box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  #hdrMonth .meta{font-size:.92rem;opacity:.95;font-weight:600}
+  .csc-note{background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent-soft);
+    border-radius:10px;padding:12px 16px;margin-top:14px;font-size:.9rem;color:var(--ink);line-height:1.5}
+  .csc-note strong{color:var(--navy)}
+  .csc-note a{color:var(--accent-strong);font-weight:700;text-decoration:none}
+  .csc-note a:hover{text-decoration:underline}
+  .csc-note .contacts{margin-top:8px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.04);}
+  .card h2{margin:0 0 4px;font-size:1.08rem;color:var(--navy)}
+  .card h2 .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+    background:var(--accent);color:#fff;border-radius:50%;font-size:.85rem;margin-right:8px;vertical-align:middle;}
+  .card .sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+  .optional{font-size:.78rem;font-weight:700;color:var(--muted);background:#eef1f5;
+    border-radius:999px;padding:2px 10px;vertical-align:middle;margin-left:6px}
+  /* rules */
+  .rules{border-left:5px solid var(--accent)}
+  .rules ol{margin:8px 0 0;padding-left:20px}
+  .rules li{margin-bottom:8px}
+  .agree{display:flex;align-items:flex-start;gap:10px;margin-top:16px;background:#fffaf3;
+    border:1px solid var(--accent);border-radius:10px;padding:12px 14px;font-weight:600}
+  .agree input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--accent)}
+  .agree.flash{border:2px solid #d64545;background:#fdecec;
+    box-shadow:0 0 0 3px rgba(214,69,69,.30);animation:nudge .35s ease}
+  @keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .agree-warn{display:none;margin-top:8px;color:#a32424;font-weight:800;font-size:1rem}
+  label.field{display:block;font-weight:600;font-size:.92rem;margin:0 0 6px}
+  .req{color:#c0392b}
+  .help{font-size:.82rem;color:var(--muted);margin:6px 0 0;line-height:1.4}
+  .manual-toggle{display:flex;align-items:flex-start;gap:8px;margin-top:10px;
+    font-size:.85rem;color:var(--muted);font-weight:600;cursor:pointer}
+  .manual-toggle input{width:16px;height:16px;flex:none;margin-top:1px;accent-color:var(--accent)}
+  .manual-wrap{display:none;margin-top:10px}
+  .manual-email-note{color:#a32424}
+  input[type=text],input[type=email],input[type=number],select,textarea{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+    font-size:1rem;font-family:inherit;background:#fff;color:var(--ink);}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  textarea{min-height:90px;resize:vertical}
+  .suggest{position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border:1px solid var(--line);
+    border-radius:8px;box-shadow:0 6px 18px rgba(16,24,40,.12);max-height:240px;overflow:auto;display:none;margin-top:4px}
+  .suggest-item{padding:10px 12px;cursor:pointer;font-size:.95rem;border-bottom:1px solid #f0f2f5}
+  .suggest-item:last-child{border-bottom:none}
+  .suggest-item:hover{background:#eef4ff}
+  .suggest-other{font-style:italic;color:var(--muted);background:#fafbfc}
+  .row{display:flex;gap:16px;flex-wrap:wrap}
+  .row > div{flex:1 1 240px}
+  /* shift ranking */
+  .rankrow{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .rankrow .rlabel{width:46px;font-weight:700;color:var(--navy)}
+  .rankrow select{flex:1}
+  /* legend + calendar */
+  .cal-instr{background:#fff8ef;border:1px solid var(--accent-soft);border-left:5px solid var(--accent);
+    border-radius:10px;padding:14px 16px;margin:0 0 14px;font-size:.95rem;color:var(--ink)}
+  .cal-instr ul{list-style:none;margin:10px 0 6px;padding:0}
+  .cal-instr li{display:flex;align-items:center;gap:9px;margin-bottom:7px;line-height:1.4}
+  .cal-instr .ci-dot{width:16px;height:16px;border-radius:5px;flex:none;border:1px solid var(--line)}
+  .ci-on{background:var(--green-bg);border-color:var(--green)}
+  .ci-maybe{background:var(--amber-bg);border-color:var(--amber)}
+  .ci-off{background:var(--off-bg);border-color:#34404d}
+  .cal-instr .ci-tip{font-size:.85rem;color:var(--muted);font-style:italic}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 12px;font-size:.86rem}
+  .cal-quick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+  .cal-quick .cq-label{font-size:.86rem;font-weight:700;color:var(--muted)}
+  .quickbtn{border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:.9rem;
+    font-weight:700;cursor:pointer;background:#fff;color:var(--ink)}
+  .quickbtn.allon{border-color:var(--green);color:#0f7a47;background:var(--green-bg)}
+  .quickbtn.alloff{border-color:#34404d;color:#fff;background:var(--off-bg)}
+  .quickbtn:hover{filter:brightness(.96)}
+  .quickbtn:active{transform:translateY(1px)}
+  .legend span{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+  .swatch{width:16px;height:16px;border-radius:4px;border:1px solid var(--line);display:inline-block}
+  .sw-off{background:var(--off-bg)}
+  .sw-pref{background:var(--green-bg);border-color:var(--green)}
+  .sw-maybe{background:var(--amber-bg);border-color:var(--amber)}
+  table.cal{width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed}
+  table.cal th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:4px 0;font-weight:700;}
+  td.day{height:66px;border:1px solid #34404d;border-radius:10px;background:var(--off-bg);color:#fff;
+    vertical-align:top;cursor:pointer;user-select:none;position:relative;}
+  td.day:hover{box-shadow:0 0 0 2px var(--accent) inset}
+  td.day .dnum{position:absolute;top:6px;left:8px;font-weight:700;font-size:.9rem}
+  td.day .dstate{position:absolute;bottom:6px;left:8px;right:6px;font-size:.7rem;font-weight:700;line-height:1.1}
+  td.day.empty{background:transparent;border:none;cursor:default}
+  td.day.empty:hover{box-shadow:none}
+  td.day .dstate{color:#9aa7b4}            /* "Off" label on black days */
+  td.day.pref{background:var(--green-bg);border-color:var(--green);color:var(--ink)}
+  td.day.pref .dstate{color:#0f7a47}
+  td.day.maybe{background:var(--amber-bg);border-color:var(--amber);color:var(--ink)}
+  td.day.maybe .dstate{color:#b35a00}
+  .hint{font-size:.9rem;color:var(--muted);margin-top:10px;font-weight:600}
+  .warn{display:none;margin-top:12px;background:#fdecec;border:2px solid #d64545;color:#a32424;
+    border-radius:10px;padding:16px 18px;font-weight:800;font-size:1.25rem;line-height:1.35;
+    box-shadow:0 1px 6px rgba(163,36,36,.15)}
+  /* submit */
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+  button.primary{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:14px 26px;font-size:1.05rem;font-weight:700;cursor:pointer;}
+  button.primary:hover{background:#c9681f}
+  button.ghost{background:#fff;color:var(--navy);border:1px solid var(--navy);border-radius:10px;padding:14px 20px;font-size:1rem;font-weight:600;cursor:pointer;}
+  button.ghost:hover{background:#f2f5f9}
+  .error{color:#c0392b;font-size:.92rem;margin-top:10px;display:none;background:#fdecec;border:1px solid #e0a3a3;border-radius:8px;padding:10px 12px}
+  #confirm{display:none}
+  #confirm .ok{background:var(--green-bg);border:1px solid var(--green);border-radius:10px;padding:14px 16px;color:#1f6b3a;margin-bottom:14px}
+  #summaryBox{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.85rem;background:#0b2545;color:#e8eef6;padding:16px;border-radius:10px;overflow:auto}
+  @media (max-width:560px){
+    .wrap{padding:14px 9px 72px}
+    header.bar{padding:16px 14px}
+    header.bar h1{font-size:1.18rem}
+    header.bar p{font-size:.88rem}
+    .card{padding:15px 13px}
+    .card h2{font-size:1rem}
+    table.cal{border-spacing:4px}
+    table.cal th{font-size:.6rem;padding:2px 0}
+    td.day{height:56px;border-radius:8px;-webkit-tap-highlight-color:rgba(224,122,43,.3)}
+    td.day .dnum{font-size:.78rem;top:4px;left:5px}
+    td.day .dstate{font-size:.53rem;line-height:1.05;bottom:4px;left:3px;right:3px}
+    .legend{gap:12px;font-size:.8rem}
+    .pref-grid > div, .row > div{flex:1 1 100%}
+    .actions{flex-direction:column}
+    .actions button{width:100%}
+    button.primary,button.ghost{padding:15px 18px}
+  }
+  @media print{body{background:#fff}.actions{display:none}.card{box-shadow:none;border-color:#bbb}}
+
+  .demo-banner{background:#E8F4F3;border:1px solid #A7CFCB;border-left:4px solid var(--accent);
+    color:#0B3B38;border-radius:10px;padding:14px 16px;margin:0 0 18px;font-size:14px;line-height:1.6}
+  .demo-banner code{background:#fff;border:1px solid #C7E0DD;border-radius:4px;padding:1px 5px;font-size:12.5px}
+  @media (prefers-color-scheme: dark){
+    .demo-banner{background:#102826;border-color:#1F4F4A;color:#BFE3DF}
+    .demo-banner code{background:#0A1917;border-color:#1A423E}
+  }
+  #payloadBox{background:#0E1116;color:#D7DCE3;border-radius:10px;padding:14px 16px;overflow-x:auto;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;
+    white-space:pre;margin:12px 0 0}
+  .payload-h{font-size:13px;font-weight:700;margin:18px 0 0;color:var(--ink)}
+  .payload-h span{font-weight:400;color:#6B7280}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="demo-banner">
+    <strong>Demonstration build.</strong> Every clinician, hospital and address on this page is
+    invented, and the <code>.example</code> email domain is reserved by RFC&nbsp;2606 so it cannot
+    route anywhere. Nothing you type is transmitted: submit renders the JSON payload locally and
+    stores it in your own browser. It opens pre-filled with a sample response so the calendar,
+    the running tally and the rule checks are visible straight away; <strong>Reset demo</strong>
+    clears it. The production form behind this one is employer work product and is not published.
+  </div>
+  <header class="bar">
+    <div class="brandrow">
+      <span class="logo" aria-label="Meridian Health">
+        <svg width="59" height="61" viewBox="0 0 60 60" role="img" aria-label="Meridian Health" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="23" fill="none" stroke="#0F766E" stroke-width="4"/><ellipse cx="30" cy="30" rx="10.5" ry="23" fill="none" stroke="#2A9D8F" stroke-width="3"/><path d="M7.6 30h44.8" stroke="#2A9D8F" stroke-width="3" stroke-linecap="round"/></svg>
+      </span>
+      <div>
+        <h1>Travel Hospitalist Availability &amp; Shift Preference</h1>
+        <p class="tagline">Meridian Health Hospital Medicine · Centralized Scheduling Collaborative (CSC)</p>
+      </div>
+    </div>
+    <p id="hdrMonth"></p>
+    <div class="csc-note">
+      This availability task is part of the <strong>Meridian Health Travel Hospitalist Centralized Scheduling
+      Collaborative (CSC)</strong>. Your responses feed the monthly travel hospitalist deployment schedule.
+      <div class="contacts"><strong>Questions or trouble with the form?</strong> Contact <a href="mailto:scheduling@meridianhealth.example">scheduling@meridianhealth.example</a>.</div>
+    </div>
+  </header>
+
+  <!-- RULES -->
+  <section class="card rules">
+    <h2><span class="num">!</span>Rules — please read</h2>
+    <ol>
+      <li>Each travel hospitalist must provide a <strong>minimum of 21 dates of availability</strong> each month.</li>
+      <li>You may select <strong>12 or more preferred dates</strong>.</li>
+      <li>You may take <strong>up to 10 days off in a 31-day month</strong>, 9 off in a 30-day month, and so on — as long as you leave at least <strong>21 available dates</strong>.</li>
+      <li>If you take <strong>more than the minimum allowed dates off</strong>, you must explain in the <strong>Comments</strong> section below. It may count toward your vacation month.</li>
+      <li>You are allowed <strong>1 month off each calendar year</strong>. Please let us know at least
+        <strong>90 days in advance</strong> so we can manage staffing accordingly.</li>
+    </ol>
+    <label class="agree" id="agreeBox">
+      <input type="checkbox" id="agree" />
+      <span>I have read and understand the rules above. <span class="req">*</span> (required)</span>
+    </label>
+    <div class="agree-warn" id="agreeWarn">⚠ You must check this box to confirm you have read the rules before you can submit.</div>
+  </section>
+
+  <!-- YOUR INFO -->
+  <section class="card">
+    <h2><span class="num">1</span>Your Information</h2>
+    <div class="row">
+      <div style="position:relative">
+        <label class="field" for="docName">Travel Hospitalist name <span class="req">*</span></label>
+        <input type="text" id="docName" autocomplete="off" placeholder="Start typing your name…" />
+        <div id="nameSuggest" class="suggest" role="listbox"></div>
+        <label class="manual-toggle">
+          <input type="checkbox" id="manualNameChk" />
+          Can&rsquo;t find your name in the list? Check here to type it in manually.
+        </label>
+        <div id="manualNameWrap" class="manual-wrap">
+          <label class="field" for="manualName">Type your full name (not in our directory) <span class="req">*</span></label>
+          <input type="text" id="manualName" autocomplete="off" placeholder="First and last name" />
+          <p class="help manual-email-note"><strong>Because your name is not in our directory, you must also
+            enter your email in the Email box &rarr;</strong> (Meridian Health email preferred; personal email if you do
+            not have one yet).</p>
+        </div>
+      </div>
+      <div>
+        <label class="field" for="docEmail">Email <span class="req">*</span></label>
+        <input type="email" id="docEmail" placeholder="scheduling@meridianhealth.example" />
+        <p class="help">Please use your <strong>@meridianhealth.example</strong> email if you have one. If you have not been
+          issued a Meridian Health email yet, enter your <strong>personal email</strong> instead.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHIFT PREFERENCE RANKING -->
+  <section class="card">
+    <h2><span class="num">2</span>Shift Preference</h2>
+    <p class="sub">Pick your <strong>1st choice</strong> (required). Ranking your 2nd–4th choices is optional. Each shift may be used once.</p>
+    <div id="rankWrap"></div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section class="card">
+    <h2><span class="num">3</span>Availability Calendar</h2>
+    <div class="cal-instr">
+      <strong>How to mark each day — just click on the date:</strong>
+      <ul>
+        <li><span class="ci-dot ci-on"></span><strong>One click = ON</strong> (available / preferred) — the day turns <strong>green</strong>.</li>
+        <li><span class="ci-dot ci-maybe"></span><strong>Two clicks = Potentially available</strong> — the day turns <strong>orange</strong>.</li>
+        <li><span class="ci-dot ci-off"></span><strong>No selection = OFF</strong> — the day stays <strong>black</strong>.</li>
+      </ul>
+      <span class="ci-tip">Tip: a third click clears the day back to OFF (black).</span>
+    </div>
+    <div class="legend">
+      <span><i class="swatch sw-off"></i> Off (black)</span>
+      <span><i class="swatch sw-pref"></i> On / Preferred (green)</span>
+      <span><i class="swatch sw-maybe"></i> Potentially available (orange)</span>
+    </div>
+    <div class="cal-quick">
+      <span class="cq-label">Quick fill:</span>
+      <button type="button" class="quickbtn allon" id="allOnBtn">✓ Available all month</button>
+    </div>
+    <table class="cal" id="calendar">
+      <thead><tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead>
+      <tbody id="calBody"></tbody>
+    </table>
+    <p class="hint" id="tally"></p>
+    <div class="warn" id="calWarn"></div>
+  </section>
+
+  <!-- SHIFT COUNTS -->
+  <section class="card">
+    <h2><span class="num">4</span>Shift Counts <span class="optional">(optional)</span></h2>
+    <p class="sub">Optional — how many shifts would you like this month, and how long should a stretch be?
+      Leave blank if you have no preference.</p>
+    <div class="row">
+      <div>
+        <label class="field" for="minMonth">Minimum shifts desired this month</label>
+        <input type="number" id="minMonth" min="0" step="1" />
+      </div>
+      <div>
+        <label class="field" for="maxMonth">Maximum shifts desired this month</label>
+        <input type="number" id="maxMonth" min="0" step="1" />
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <div>
+        <label class="field" for="minStretch">Minimum shifts in a stretch</label>
+        <input type="number" id="minStretch" min="0" step="1" />
+      </div>
+      <div>
+        <label class="field" for="maxStretch">Maximum shifts in a stretch</label>
+        <input type="number" id="maxStretch" min="0" step="1" />
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMENTS -->
+  <section class="card">
+    <h2><span class="num">5</span>Comments</h2>
+    <p class="sub">Required if you have fewer than 21 available dates, or anytime you want to explain your request.</p>
+    <textarea id="comments" placeholder="Notes / explanation…"></textarea>
+  </section>
+
+  <!-- SUBMIT -->
+  <section class="card">
+    <h2><span class="num">6</span>Submit</h2>
+    <p class="sub">On submit, the demo validates your entries and renders the JSON payload below. Nothing leaves this page. In production this posts to the scheduling backend, which records the response and emails the submitter a confirmation.</p>
+    <div class="actions">
+      <button type="button" class="primary" id="submitBtn">Submit availability</button>
+      <button type="button" class="ghost" id="copyBtn">Copy summary</button>
+      <button type="button" class="ghost" id="downloadBtn">Download .txt</button>
+    </div>
+    <div class="error" id="errBox"></div>
+    <div id="confirm">
+      <div class="ok"></div>
+      <pre id="summaryBox"></pre>
+      <p class="payload-h">Payload <span>&mdash; what the backend would receive</span></p>
+      <pre id="payloadBox"></pre>
+      <div class="actions" style="margin-top:14px">
+        <button type="button" class="ghost" id="resetBtn">Reset demo</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ==================== CONFIG — EDIT THESE EACH MONTH / AT SETUP ==================== */
+const CONFIG = {
+  // The month this form collects for. month is 0-11 (0=Jan ... 9=Oct). CHANGE EACH MONTH.
+  target: { year: 2026, month: 10 },          // 10 = November 2026
+
+  // Everyone CC'd on confirmations / digests:
+  ccEmails: ["scheduling@meridianhealth.example", "coordinator@meridianhealth.example"],
+
+  programName: "Travel Hospitalist Availability",
+
+  // Power Automate "When an HTTP request is received" URL.
+  // PASTE THE FLOW URL HERE after you create the flow (see setup instructions):
+  submitUrl: ""   /* demo build: no endpoint, nothing is transmitted */,
+
+  // Shown on the form:
+  deadlineText: "Friday, October 16, 2026 · 9:00 PM Pacific",
+
+  // Shift types to rank (order here doesn't matter):
+  shiftTypes: ["Day Rounding", "Day Admit", "Swing Admit", "Night Admit"],
+
+  // Roster: name + email. Empty email = type-it-in (email field stays editable).
+  // Add/edit travel hospitalists here as the roster changes.
+  travel hospitalists: [
+    { name: "Abara, Chidi", email: "chidi.abara@meridianhealth.example" },
+    { name: "Adeyemi, Rania", email: "rania.adeyemi@meridianhealth.example" },
+    { name: "Alvarez, Teresa", email: "teresa.alvarez@meridianhealth.example" },
+    { name: "Baptiste, Marcel", email: "marcel.baptiste@meridianhealth.example" },
+    { name: "Bergman, Lena", email: "lena.bergman@meridianhealth.example" },
+    { name: "Chaudhary, Nikhil", email: "nikhil.chaudhary@meridianhealth.example" },
+    { name: "Chen, Wei-Lin", email: "weilin.chen@meridianhealth.example" },
+    { name: "Dalisay, Imelda", email: "imelda.dalisay@meridianhealth.example" },
+    { name: "Duarte, Rafael", email: "rafael.duarte@meridianhealth.example" },
+    { name: "Eze, Obioma", email: "obioma.eze@meridianhealth.example" },
+    { name: "Faraj, Samira", email: "samira.faraj@meridianhealth.example" },
+    { name: "Fontaine, Claire", email: "claire.fontaine@meridianhealth.example" },
+    { name: "Gallagher, Sean", email: "sean.gallagher@meridianhealth.example" },
+    { name: "Ghosh, Ananya", email: "ananya.ghosh@meridianhealth.example" },
+    { name: "Halloran, Yusuf", email: "yusuf.halloran@meridianhealth.example" },
+    { name: "Hartley, Bronwyn", email: "bronwyn.hartley@meridianhealth.example" },
+    { name: "Ibrahim, Layla", email: "layla.ibrahim@meridianhealth.example" },
+    { name: "Iwu, Chinelo", email: "chinelo.iwu@meridianhealth.example" },
+    { name: "Jansson, Mikael", email: "mikael.jansson@meridianhealth.example" },
+    { name: "Kaur, Simran", email: "simran.kaur@meridianhealth.example" },
+    { name: "Kowalski, Dorota", email: "dorota.kowalski@meridianhealth.example" },
+    { name: "Laurent, Amelie", email: "amelie.laurent@meridianhealth.example" },
+    { name: "Lindqvist, Tove", email: "tove.lindqvist@meridianhealth.example" },
+    { name: "Mbeki, Thandiwe", email: "thandiwe.mbeki@meridianhealth.example" },
+    { name: "Moreau, Julien", email: "julien.moreau@meridianhealth.example" },
+    { name: "Nakamura, Hideo", email: "hideo.nakamura@meridianhealth.example" },
+    { name: "Nwosu, Adaeze", email: "adaeze.nwosu@meridianhealth.example" },
+    { name: "Okonkwo, Emeka", email: "emeka.okonkwo@meridianhealth.example" },
+    { name: "Pereira, Catarina", email: "catarina.pereira@meridianhealth.example" },
+    { name: "Petrov, Milena", email: "milena.petrov@meridianhealth.example" },
+    { name: "Quintero, Diego", email: "diego.quintero@meridianhealth.example" },
+    { name: "Rahman, Tahmid", email: "tahmid.rahman@meridianhealth.example" },
+  ]
+};
+/* ================================================================================== */
+
+const MONTHS = ["January","February","March","April","May","June",
+  "July","August","September","October","November","December"];
+const dayState = {};            // day(int) -> 'pref' | 'maybe'
+const Y = CONFIG.target.year, M = CONFIG.target.month;
+
+function init(){
+  document.getElementById('hdrMonth').innerHTML =
+    '<span class="month-badge">' + MONTHS[M] + ' ' + Y + '</span>' +
+    '<span class="meta">Deadline: ' + CONFIG.deadlineText + ' · please answer every question.</span>';
+
+  // name type-ahead (privacy: no full list shown — names appear only as you type)
+  ROSTER = CONFIG.travel hospitalists.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const nameInput = document.getElementById('docName');
+  nameInput.addEventListener('input', onNameInput);
+  nameInput.addEventListener('focus', ()=>renderSuggest(nameInput.value));
+  document.addEventListener('click', (e)=>{
+    const sugg = document.getElementById('nameSuggest');
+    if(e.target !== nameInput && !sugg.contains(e.target)) sugg.style.display='none';
+  });
+
+  // shift ranking rows
+  const rw = document.getElementById('rankWrap');
+  for(let r=1; r<=4; r++){
+    const div = document.createElement('div'); div.className="rankrow";
+    const lab = document.createElement('span'); lab.className="rlabel";
+    lab.innerHTML = r===1 ? '#1 <span class="req">*</span>' : '#'+r;
+    const s = document.createElement('select'); s.className="ranksel"; s.dataset.rank=r;
+    s.innerHTML = '<option value="">'+(r===1?'— Select shift —':'— Optional —')+'</option>' +
+      CONFIG.shiftTypes.map(t=>'<option>'+t+'</option>').join("");
+    s.addEventListener('change', dedupeRanks);
+    div.appendChild(lab); div.appendChild(s); rw.appendChild(div);
+  }
+
+  document.getElementById('submitBtn').addEventListener('click', onSubmit);
+  document.getElementById('copyBtn').addEventListener('click', onCopy);
+  document.getElementById('downloadBtn').addEventListener('click', onDownload);
+
+  // calendar quick-fill: keep "Available all month"; remove the redundant "Off the entire month"
+  // (defaults are already all-off). Remove ALL copies in case the page copy duplicated the element.
+  const _allOn = document.getElementById('allOnBtn');
+  if(_allOn){ _allOn.textContent = '✓ Available all month'; _allOn.addEventListener('click', ()=>setAllDays('pref')); }
+  document.querySelectorAll('#allOffBtn, .quickbtn.alloff').forEach(el=>el.remove());
+
+  // manual name entry (for travel hospitalists not in the directory)
+  document.getElementById('manualNameChk').addEventListener('change', onManualToggle);
+
+  // clear the mandatory-rules warning once the box is checked
+  document.getElementById('agree').addEventListener('change', ()=>{
+    if(document.getElementById('agree').checked){
+      document.getElementById('agreeWarn').style.display='none';
+      document.getElementById('agreeBox').classList.remove('flash');
+    }
+  });
+
+  renderCalendar();
+}
+
+// prevent the same shift being ranked twice
+function dedupeRanks(e){
+  const chosen = e.target.value;
+  if(!chosen) return;
+  document.querySelectorAll('.ranksel').forEach(s=>{
+    if(s!==e.target && s.value===chosen) s.value="";
+  });
+}
+
+function renderCalendar(){
+  const body = document.getElementById('calBody');
+  body.innerHTML = "";
+  const first = new Date(Y, M, 1).getDay();
+  const daysInMonth = new Date(Y, M+1, 0).getDate();
+  let day = 1;
+  for(let row=0; row<6; row++){
+    if(day > daysInMonth) break;
+    const tr = document.createElement('tr');
+    for(let col=0; col<7; col++){
+      const td = document.createElement('td');
+      if((row===0 && col<first) || day>daysInMonth){
+        td.className="day empty";
+      } else {
+        const d = day;
+        td.className="day";
+        const st = dayState[d];
+        if(st==="pref") td.classList.add("pref");
+        if(st==="maybe") td.classList.add("maybe");
+        td.innerHTML = '<span class="dnum">'+d+'</span><span class="dstate">'+
+          (st==="pref"?"On":st==="maybe"?"Maybe":"Off")+'</span>';
+        td.addEventListener('click', ()=>cycleDay(d));
+        day++;
+      }
+      tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
+  updateTally();
+}
+
+function cycleDay(d){
+  const st = dayState[d];
+  if(!st) dayState[d]="pref";
+  else if(st==="pref") dayState[d]="maybe";
+  else delete dayState[d];
+  renderCalendar();
+}
+
+// Quick-fill every day in the month: state='pref' marks the whole month available (green/On),
+// state=null marks the whole month off (black).
+function setAllDays(state){
+  const daysInMonth = new Date(Y, M+1, 0).getDate();
+  for(let d=1; d<=daysInMonth; d++){
+    if(state) dayState[d]=state; else delete dayState[d];
+  }
+  renderCalendar();
+}
+
+function counts(){
+  const daysInMonth = new Date(Y, M+1, 0).getDate();
+  let pref=[], maybe=[];
+  for(let d=1; d<=daysInMonth; d++){
+    if(dayState[d]==="pref") pref.push(d);
+    if(dayState[d]==="maybe") maybe.push(d);
+  }
+  const available = pref.length + maybe.length;
+  const off = daysInMonth - available;
+  const maxOff = daysInMonth - 21;
+  return {daysInMonth, pref, maybe, available, off, maxOff};
+}
+
+function updateTally(){
+  const c = counts();
+  document.getElementById('tally').textContent =
+    "Preferred: " + c.pref.length + "  •  Potentially available: " + c.maybe.length +
+    "  •  Off: " + c.off + "  •  Total available: " + c.available + " (minimum 21).";
+  const warn = document.getElementById('calWarn');
+  if(c.available < 21){
+    warn.style.display="block";
+    warn.textContent = "⚠ You have only " + c.available + " available date(s) — the minimum is 21 (max " +
+      c.maxOff + " off this month). Please add more dates, or explain in the Comments section below (required).";
+  } else {
+    warn.style.display="none";
+  }
+}
+
+function rankList(){
+  const arr = [];
+  document.querySelectorAll('.ranksel').forEach(s=>arr.push(s.value));
+  return arr; // index 0 = rank 1
+}
+
+let ROSTER = [];
+function escapeHtml(s){ return (s||"").replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function onNameInput(){
+  const nameInput = document.getElementById('docName');
+  renderSuggest(nameInput.value);
+  const exact = ROSTER.find(a=>a.name.toLowerCase() === nameInput.value.trim().toLowerCase());
+  if(exact){
+    const eb = document.getElementById('docEmail');
+    eb.value = exact.email || "";
+    eb.placeholder = eb.value ? "" : "No email on file — type yours";
+  }
+}
+function renderSuggest(q){
+  const sugg = document.getElementById('nameSuggest');
+  q = (q||"").trim().toLowerCase();
+  if(q.length < 2){ sugg.style.display='none'; sugg.innerHTML=''; return; }
+  const matches = ROSTER.filter(a=>a.name.toLowerCase().includes(q)).slice(0,8);
+  sugg.innerHTML =
+    matches.map(a=>'<div class="suggest-item" data-email="'+escapeHtml(a.email)+'">'+escapeHtml(a.name)+'</div>').join('')
+    + '<div class="suggest-item suggest-other" data-other="1">✏️ Other &mdash; my name isn&rsquo;t listed (enter it manually)</div>';
+  sugg.style.display='block';
+  sugg.querySelectorAll('.suggest-item').forEach(it=>{
+    it.addEventListener('click', ()=>{
+      const eb = document.getElementById('docEmail');
+      if(it.dataset.other){
+        sugg.style.display='none';
+        eb.value=''; eb.placeholder='Type your email';
+        const ni = document.getElementById('docName'); ni.focus();
+        return;
+      }
+      document.getElementById('docName').value = it.textContent;
+      eb.value = it.dataset.email || "";
+      eb.placeholder = eb.value ? "" : "No email on file — type yours";
+      sugg.style.display='none';
+    });
+  });
+}
+function manualOn(){ return document.getElementById('manualNameChk').checked; }
+function getName(){
+  return manualOn() ? document.getElementById('manualName').value.trim()
+                    : document.getElementById('docName').value.trim();
+}
+function onManualToggle(){
+  const on = manualOn();
+  document.getElementById('manualNameWrap').style.display = on ? 'block' : 'none';
+  const dn = document.getElementById('docName');
+  const eb = document.getElementById('docEmail');
+  if(on){
+    document.getElementById('nameSuggest').style.display='none';
+    dn.value=''; dn.disabled=true; dn.placeholder='Using the manual name below';
+    eb.value=''; eb.placeholder='Required — your email (Meridian Health or personal)';
+    document.getElementById('manualName').focus();
+  } else {
+    dn.disabled=false; dn.placeholder='Start typing your name…';
+  }
+}
+
+function buildSummary(){
+  const c = counts();
+  const name = getName();
+  const email = document.getElementById('docEmail').value.trim();
+  const ranks = rankList();
+  const minMonth = document.getElementById('minMonth').value;
+  const maxMonth = document.getElementById('maxMonth').value;
+  const minStretch = document.getElementById('minStretch').value;
+  const maxStretch = document.getElementById('maxStretch').value;
+  const comments = document.getElementById('comments').value.trim();
+
+  const L = [];
+  L.push("HM AMBASSADOR AVAILABILITY — " + MONTHS[M] + " " + Y);
+  L.push("=".repeat(48));
+  L.push("Name:  " + (name||"(blank)"));
+  L.push("Email: " + (email||"(blank)"));
+  L.push("");
+  L.push("SHIFT PREFERENCE (most → least):");
+  ranks.forEach((t,i)=>L.push("  " + (i+1) + ". " + (t||"(none)")));
+  L.push("");
+  L.push("AVAILABILITY:");
+  L.push("  Preferred ("+c.pref.length+"): " + (c.pref.length?c.pref.join(", "):"none"));
+  L.push("  Potentially available ("+c.maybe.length+"): " + (c.maybe.length?c.maybe.join(", "):"none"));
+  L.push("  Off ("+c.off+"): leaving " + c.available + " available date(s) [min 21]");
+  L.push("");
+  L.push("SHIFT COUNTS:");
+  L.push("  Shifts this month:  min " + (minMonth||"?") + " / max " + (maxMonth||"?"));
+  L.push("  Shifts per stretch: min " + (minStretch||"?") + " / max " + (maxStretch||"?"));
+  L.push("");
+  L.push("COMMENTS:");
+  L.push("  " + (comments||"(none)"));
+  return L.join("\n");
+}
+
+function validate(){
+  const c = counts();
+  const errs = [];
+  if(!document.getElementById('agree').checked) errs.push("confirm you have read the rules (check the box at the top)");
+  if(!getName()) errs.push(manualOn() ? "type your full name" : "type and pick your name");
+  const email = document.getElementById('docEmail').value.trim();
+  if(!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+    errs.push(manualOn() ? "a valid email — required when you enter your name manually" : "a valid email");
+
+  const ranks = rankList();
+  if(!ranks[0]) errs.push("a 1st shift preference");
+  const filledRanks = ranks.filter(Boolean);
+  if(new Set(filledRanks).size !== filledRanks.length) errs.push("use each shift type only once in the ranking");
+
+  // Shift counts are OPTIONAL — only validate values that were actually entered.
+  ["minMonth","maxMonth","minStretch","maxStretch"].forEach(id=>{
+    const v = document.getElementById(id).value.trim();
+    if(v!=="" && (isNaN(v) || Number(v)<0)) errs.push("a valid number for \""+labelFor(id)+"\"");
+  });
+  const mn=+document.getElementById('minMonth').value, mx=+document.getElementById('maxMonth').value;
+  const sn=+document.getElementById('minStretch').value, sx=+document.getElementById('maxStretch').value;
+  if(mn&&mx&&mn>mx) errs.push("month minimum ≤ maximum");
+  if(sn&&sx&&sn>sx) errs.push("stretch minimum ≤ maximum");
+
+  if(c.available < 21 && !document.getElementById('comments').value.trim())
+    errs.push("a comment explaining fewer than 21 available dates");
+
+  return errs;
+}
+function labelFor(id){
+  return {minMonth:"min shifts this month",maxMonth:"max shifts this month",
+    minStretch:"min shifts per stretch",maxStretch:"max shifts per stretch"}[id];
+}
+
+function buildPayload(){
+  const c = counts();
+  const name = getName();
+  const email = document.getElementById('docEmail').value.trim();
+  const ranks = rankList();
+  return {
+    submittedAt: new Date().toISOString(),
+    month: MONTHS[M] + " " + Y,
+    name: name,
+    email: email,
+    pref1: ranks[0] || "",
+    pref2: ranks[1] || "",
+    pref3: ranks[2] || "",
+    pref4: ranks[3] || "",
+    preferredDates: c.pref.join(", "),
+    potentialDates: c.maybe.join(", "),
+    totalAvailable: c.available,
+    offCount: c.off,
+    minShiftsMonth: document.getElementById('minMonth').value,
+    maxShiftsMonth: document.getElementById('maxMonth').value,
+    minStretch: document.getElementById('minStretch').value,
+    maxStretch: document.getElementById('maxStretch').value,
+    comments: document.getElementById('comments').value.trim()
+  };
+}
+
+async function onSubmit(){
+  const errBox = document.getElementById('errBox');
+
+  // Mandatory rules checkbox — give it dedicated, hard-to-miss feedback.
+  const agreeBox = document.getElementById('agreeBox');
+  const agreeWarn = document.getElementById('agreeWarn');
+  if(!document.getElementById('agree').checked){
+    agreeWarn.style.display='block';
+    agreeBox.classList.add('flash');
+    agreeBox.scrollIntoView({behavior:'smooth',block:'center'});
+    return;                       // stop here so the warning is the focus
+  } else {
+    agreeWarn.style.display='none';
+    agreeBox.classList.remove('flash');
+  }
+
+  const errs = validate();
+  if(errs.length){
+    errBox.style.display="block";
+    errBox.innerHTML = "Please complete: " + errs.join("; ") + ".";
+    errBox.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  errBox.style.display="none";
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = "Submitting…";
+  document.getElementById('summaryBox').textContent = buildSummary();
+
+  const ok = true;
+  savePayload(buildPayload());
+
+  document.getElementById('confirm').style.display="block";
+  const okBox = document.querySelector('#confirm .ok');
+  if(ok){
+    okBox.innerHTML = "\u2705 <strong>Recorded locally.</strong> In production this posts to the scheduling backend and emails you a confirmation. Here it stays in your browser \u2014 the exact payload is below.";
+  } else {
+    okBox.innerHTML = "\u26a0\ufe0f <strong>Could not render the payload.</strong> Use <em>Copy summary</em> or <em>Download .txt</em> instead.";
+  }
+  btn.disabled = false; btn.textContent = "Submit availability";
+  document.getElementById('confirm').scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function onCopy(){
+  navigator.clipboard.writeText(buildSummary()).then(
+    ()=>alert("Summary copied — paste it into an email to "+CONFIG.ccEmails.join(", ")),
+    ()=>alert("Copy failed; use Download .txt instead.")
+  );
+}
+function onDownload(){
+  const name = (getName()||"travel hospitalist").replace(/[,\s]+/g,"_");
+  const blob = new Blob([buildSummary()], {type:"text/plain"});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = "availability_" + name + "_" + MONTHS[M] + Y + ".txt";
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ---- demo-only: persist and display the payload instead of posting it ---- */
+const DEMO_KEY = "availability-demo-submission";
+function savePayload(p){
+  const json = JSON.stringify(p, null, 2);
+  document.getElementById('payloadBox').textContent = json;
+  try{ localStorage.setItem(DEMO_KEY, json); }catch(e){ /* private mode: display only */ }
+}
+function restorePayload(){
+  let json = null;
+  try{ json = localStorage.getItem(DEMO_KEY); }catch(e){ return; }
+  if(!json) return;
+  document.getElementById('payloadBox').textContent = json;
+  document.getElementById('summaryBox').textContent =
+    "A previous submission from this browser was restored. Re-submit to replace it.";
+  document.getElementById('confirm').style.display = "block";
+}
+function onReset(){
+  try{ localStorage.removeItem(DEMO_KEY); }catch(e){}
+  location.reload();
+}
+
+/* ---- demo-only: open in a completed state so the tool is visible at a glance ----
+   The production form opens empty; a reviewer landing on an empty calendar sees only
+   the unmet-minimum warning, which reads as a broken page rather than a rule engine. */
+function seedDemo(){
+  const OFF = [7,8,14,15,21,22,28];
+  const MAYBE = [1,2,16,29,30];
+  const daysInMonth = new Date(Y, M+1, 0).getDate();
+  for(let d=1; d<=daysInMonth; d++){
+    if(OFF.indexOf(d) !== -1) continue;
+    dayState[d] = MAYBE.indexOf(d) !== -1 ? "maybe" : "pref";
+  }
+  const seed = (id, v) => { const el = document.getElementById(id); if(el) el.value = v; };
+  seed('docName', "Baptiste, Marcel");
+  seed('docEmail', "marcel.baptiste@meridianhealth.example");
+  seed('minMonth', 14); seed('maxMonth', 18);
+  seed('minStretch', 3); seed('maxStretch', 7);
+  const ag = document.getElementById('agree'); if(ag) ag.checked = true;
+  /* rank #1 is required; pick the first two shift types by index so this does not
+     hard-code names that come from CONFIG.shiftTypes */
+  const ranks = document.querySelectorAll('.ranksel');
+  if(ranks[0] && ranks[0].options.length > 1) ranks[0].selectedIndex = 1;
+  if(ranks[1] && ranks[1].options.length > 2) ranks[1].selectedIndex = 2;
+  renderCalendar();
+}
+
+init();
+seedDemo();
+restorePayload();
+document.getElementById('resetBtn').addEventListener('click', onReset);
+</script>
+</body>
+</html>

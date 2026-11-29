@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hospitalist Coverage Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+#top{position:fixed;z-index:1000;top:0;left:0;right:0;height:52px;background:#12213f;border-bottom:2px solid #0F766E;display:flex;align-items:center;gap:14px;padding:0 16px;color:#fff}
+#top h1{font-size:16px;margin:0}#top .tag{color:#2A9D8F;font-size:12px;font-weight:600}
+#q{margin-left:auto;width:min(320px,45vw);padding:7px 11px;border-radius:8px;border:1px solid #35425f;background:#1e2740;color:#e7ecf3;font-size:14px}
+#map{position:fixed;top:52px;left:0;right:0;bottom:0}
+.legend{background:#fff;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.7;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.pop b{font-size:13px}.pop .st{color:#c2751a;font-weight:700}
+.pop .grp{font-size:10px;text-transform:uppercase;color:#888;margin:6px 0 1px;letter-spacing:.04em}
+.pop .p{font-size:12px}.pop .s{font-size:12px;font-style:italic;color:#555}
+
+#demo{position:fixed;z-index:1001;left:50%;transform:translateX(-50%);top:62px;
+ max-width:min(720px,92vw);background:#fff;color:#102A43;border:1px solid #A7CFCB;
+ border-left:4px solid #0F766E;border-radius:10px;padding:11px 40px 11px 14px;
+ font-size:13px;line-height:1.55;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+#demo strong{color:#0F766E}
+#demo button{position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px;
+ line-height:1;color:#8094a8;cursor:pointer;padding:2px 6px}
+#demo button:hover{color:#102A43}
+@media (prefers-color-scheme: dark){
+ #demo{background:#15202B;color:#D7DCE3;border-color:#1F4F4A}
+ #demo button{color:#7c8ea0}#demo button:hover{color:#D7DCE3}
+}
+</style></head><body>
+<div id="top"><h1>Hospitalist Coverage Map</h1><span class="tag">Sample month &middot; click a hospital pin</span>
+<input id="q" placeholder="Find a hospital or travel hospitalist…"></div>
+<div id="demo"><strong>Demonstration build.</strong> Every hospital, clinician and assignment on this map is invented. The real tool reads the month's published schedule workbook and plots the sites it finds; that workbook is employer work product and is not published. Click a pin, or search for a hospital or a clinician.<button type="button" id="demox" aria-label="Dismiss">&times;</button></div>
+<div id="map"></div>
+<script>
+const DATA=[{"site": "Alder Grove Medical Center, WA", "label": "Alder Grove Medical Center", "state": "WA", "region": "West", "lat": 47.66, "lon": -117.43, "primary": ["Adeyemi, Rania", "Fontaine, Claire", "Reyes, Marisol"], "secondary": ["Nwosu, Adaeze"]}, {"site": "Bayview Regional Hospital, CA", "label": "Bayview Regional Hospital", "state": "CA", "region": "West", "lat": 36.75, "lon": -119.77, "primary": ["Jansson, Mikael", "Nwosu, Adaeze"], "secondary": []}, {"site": "Cedar Falls Community Hospital, OR", "label": "Cedar Falls Community Hospital", "state": "OR", "region": "West", "lat": 44.05, "lon": -123.09, "primary": ["Abara, Chidi", "Chaudhary, Nikhil", "Sandoval, Esteban"], "secondary": ["Kowalski, Dorota"]}, {"site": "Drayton General Hospital, TX", "label": "Drayton General Hospital", "state": "TX", "region": "South", "lat": 31.55, "lon": -97.15, "primary": ["Baptiste, Marcel", "Halloran, Yusuf", "Iwu, Chinelo", "Rahman, Tahmid"], "secondary": []}, {"site": "Elmwood Memorial Hospital, GA", "label": "Elmwood Memorial Hospital", "state": "GA", "region": "South", "lat": 32.08, "lon": -81.09, "primary": ["Duarte, Rafael"], "secondary": ["Mbeki, Thandiwe", "Rahman, Tahmid"]}, {"site": "Fairhaven Medical Center, FL", "label": "Fairhaven Medical Center", "state": "FL", "region": "South", "lat": 30.33, "lon": -81.66, "primary": ["Laurent, Amelie"], "secondary": []}, {"site": "Granite Ridge Hospital, CO", "label": "Granite Ridge Hospital", "state": "CO", "region": "West", "lat": 38.83, "lon": -104.82, "primary": ["Alvarez, Teresa", "Eze, Obioma", "Kaur, Simran"], "secondary": ["Jansson, Mikael"]}, {"site": "Harborview Community Hospital, NY", "label": "Harborview Community Hospital", "state": "NY", "region": "Northeast", "lat": 43.05, "lon": -76.15, "primary": ["Faraj, Samira", "Nakamura, Hideo", "Valdez, Rosario"], "secondary": ["Quintero, Diego"]}, {"site": "Ironwood Regional Medical Center, MI", "label": "Ironwood Regional Medical Center", "state": "MI", "region": "Midwest", "lat": 42.96, "lon": -85.67, "primary": ["Kowalski, Dorota"], "secondary": []}, {"site": "Juniper Valley Hospital, AZ", "label": "Juniper Valley Hospital", "state": "AZ", "region": "West", "lat": 32.22, "lon": -110.97, "primary": ["Gallagher, Sean", "Moreau, Julien", "Whitfield, Marcus"], "secondary": ["Sandoval, Esteban"]}, {"site": "Kestrel Point Medical Center, NC", "label": "Kestrel Point Medical Center", "state": "NC", "region": "South", "lat": 36.07, "lon": -79.79, "primary": ["Ghosh, Ananya"], "secondary": ["Nakamura, Hideo"]}, {"site": "Lakeshore General Hospital, IL", "label": "Lakeshore General Hospital", "state": "IL", "region": "Midwest", "lat": 40.69, "lon": -89.59, "primary": ["Chen, Wei-Lin", "Mbeki, Thandiwe"], "secondary": []}, {"site": "Maplebrook Regional Hospital, PA", "label": "Maplebrook Regional Hospital", "state": "PA", "region": "Northeast", "lat": 40.44, "lon": -79.99, "primary": ["Ibrahim, Layla", "Petrov, Milena"], "secondary": ["Tanaka, Yuki"]}, {"site": "Northgate Memorial Hospital, MN", "label": "Northgate Memorial Hospital", "state": "MN", "region": "Midwest", "lat": 46.79, "lon": -92.1, "primary": ["Bergman, Lena", "Hartley, Bronwyn"], "secondary": ["Gallagher, Sean", "Kaur, Simran"]}, {"site": "Orchard Hill Medical Center, VA", "label": "Orchard Hill Medical Center", "state": "VA", "region": "Northeast", "lat": 37.27, "lon": -79.94, "primary": ["Lindqvist, Tove"], "secondary": []}, {"site": "Pinecrest Community Hospital, TN", "label": "Pinecrest Community Hospital", "state": "TN", "region": "South", "lat": 35.05, "lon": -85.31, "primary": ["Tanaka, Yuki"], "secondary": []}, {"site": "Quarry Springs Hospital, NV", "label": "Quarry Springs Hospital", "state": "NV", "region": "West", "lat": 39.53, "lon": -119.81, "primary": ["Dalisay, Imelda", "Pereira, Catarina"], "secondary": []}, {"site": "Redstone Regional Medical Center, UT", "label": "Redstone Regional Medical Center", "state": "UT", "region": "West", "lat": 40.76, "lon": -111.89, "primary": ["Okonkwo, Emeka", "Sorenson, Annika"], "secondary": ["Chen, Wei-Lin"]}, {"site": "Saltmarsh General Hospital, SC", "label": "Saltmarsh General Hospital", "state": "SC", "region": "South", "lat": 32.78, "lon": -79.93, "primary": ["Quintero, Diego", "Shelby, Devika"], "secondary": ["Whitfield, Marcus"]}, {"site": "Thornbury Medical Center, OH", "label": "Thornbury Medical Center", "state": "OH", "region": "Midwest", "lat": 41.66, "lon": -83.56, "primary": ["Thorne, Gregory"], "secondary": ["Iwu, Chinelo"]}];
+const COL={West:"#2E5A88",Midwest:"#4B6A2E",South:"#c47a1e",Northeast:"#5B3A7E",Other:"#666"};
+const map=L.map('map',{zoomControl:true}).setView([39.5,-96],4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+function popHtml(s){
+ return '<div class="pop"><b>'+s.label+'</b> <span class="st">'+s.state+'</span><br>'
+  +'<span style="font-size:11px;color:#888">'+s.primary.length+' primary · '+s.secondary.length+' secondary</span>'
+  +'<div class="grp">Primary</div>'+(s.primary.map(n=>'<div class="p">'+n+'</div>').join('')||'<div class="p">—</div>')
+  +'<div class="grp">Secondary</div>'+(s.secondary.map(n=>'<div class="s">'+n+'</div>').join('')||'<div class="s">—</div>')+'</div>';
+}
+const markers={};
+DATA.forEach((s,i)=>{
+ const n=s.primary.length+s.secondary.length;
+ const m=L.circleMarker([s.lat,s.lon],{radius:8+Math.min(16,n*0.6),color:'#102A43',weight:1.5,fillColor:COL[s.region],fillOpacity:.85})
+   .addTo(map).bindPopup(popHtml(s),{maxHeight:300,minWidth:190})
+   .bindTooltip(s.label+' ('+n+')',{direction:'top'});
+ markers[i]=m;
+});
+map.fitBounds(L.featureGroup(Object.values(markers)).getBounds().pad(0.08));
+// legend
+const lg=L.control({position:'bottomright'});
+lg.onAdd=function(){const d=L.DomUtil.create('div','legend');d.innerHTML='<b>Region</b><br>'+Object.entries(COL).filter(e=>e[0]!=='Other').map(([k,v])=>'<i style="background:'+v+'"></i>'+k).join('<br>')+'<br><span style="color:#888">pin size = # travel hospitalists</span>';return d;};
+lg.addTo(map);
+// search
+document.getElementById('q').addEventListener('input',e=>{
+ const f=e.target.value.toLowerCase();
+ if(!f) return;
+ const hit=DATA.findIndex(s=>s.site.toLowerCase().includes(f)||s.primary.concat(s.secondary).some(x=>x.toLowerCase().includes(f)));
+ if(hit>=0){const s=DATA[hit];map.setView([s.lat,s.lon],7);markers[hit].openPopup();}
+});
+document.getElementById('demox').addEventListener('click',function(){document.getElementById('demo').remove()});
+</script></body></html>

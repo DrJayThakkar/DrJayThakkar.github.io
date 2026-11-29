@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discharge Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* Colour carries exactly one meaning: which band of the card a code belongs to.
+   Everything else is ink on paper, so the code chip is the only thing that shouts. */
+:root{
+  --paper:#f2f4f6; --surface:#ffffff; --raised:#fafbfc;
+  --ink:#15181c; --ink-2:#4a535d; --ink-3:#7c8793;
+  --rule:#dde2e7; --rule-2:#eceff2;
+  --band-a:#0d7568; --band-b:#8f5c00; --band-c:#5f44b5; --band-d:#1a56b0; --band-e:#a83552;
+  --tint-a:#e2f2ef; --tint-b:#f6ecd9; --tint-c:#ece6fa; --tint-d:#e2ecfb; --tint-e:#fae6ea;
+  --good:#1a7f4b; --warn:#9a5b00; --bad:#b0304a;
+  --font-ui:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --font-body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+  --font-code:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111417; --surface:#1a1e22; --raised:#21262b;
+  --ink:#eef1f4; --ink-2:#a9b3bd; --ink-3:#78828d;
+  --rule:#2d343a; --rule-2:#242a2f;
+  --band-a:#45cdb8; --band-b:#e0a850; --band-c:#a690f2; --band-d:#6aa6ff; --band-e:#f0879f;
+  --tint-a:#10322d; --tint-b:#352810; --tint-c:#26204a; --tint-d:#15284a; --tint-e:#3a1c26;
+  --good:#4cc784; --warn:#e0a850; --bad:#f0879f;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111417; --surface:#1a1e22; --raised:#21262b;
+  --ink:#eef1f4; --ink-2:#a9b3bd; --ink-3:#78828d;
+  --rule:#2d343a; --rule-2:#242a2f;
+  --band-a:#45cdb8; --band-b:#e0a850; --band-c:#a690f2; --band-d:#6aa6ff; --band-e:#f0879f;
+  --tint-a:#10322d; --tint-b:#352810; --tint-c:#26204a; --tint-d:#15284a; --tint-e:#3a1c26;
+  --good:#4cc784; --warn:#e0a850; --bad:#f0879f;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding-inline:16px;padding-block:0 48px}
+h1{font-family:var(--font-ui);font-weight:700;font-size:clamp(22px,5.4vw,29px);line-height:1.1;letter-spacing:-.015em;margin:0 0 4px;text-wrap:balance}
+.eyebrow{font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:4px 10px;margin:0 0 10px}
+.sub{color:var(--ink-2);font-size:15px;margin:0 0 16px;max-width:62ch}
+.sec-head{font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+
+/* barrier input widget */
+.bw-field{position:relative;display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--rule);border-radius:12px;padding:4px 6px 4px 14px;transition:border-color .15s ease,box-shadow .15s ease}
+.bw-field:focus-within{border-color:var(--band-d);box-shadow:0 0 0 3px color-mix(in srgb,var(--band-d) 18%,transparent)}
+.bw-field.live{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 20%,transparent)}
+.bw-input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-family:var(--font-body);font-size:17px;padding:12px 0;outline:none}
+.bw-input::placeholder{color:var(--ink-3)}
+.bw-btn{flex:none;border:1px solid var(--rule);background:var(--raised);color:var(--ink-2);border-radius:9px;padding:9px 10px;cursor:pointer;display:grid;place-items:center;line-height:0}
+.bw-btn:hover{color:var(--ink);border-color:var(--ink-3)}
+.bw-btn.live{background:var(--bad);border-color:var(--bad);color:#fff;animation:bwpulse 1.1s ease-in-out infinite}
+@keyframes bwpulse{0%,100%{opacity:1}50%{opacity:.62}}
+.bw-x{flex:none;border:0;background:transparent;color:var(--ink-3);font-size:22px;line-height:1;padding:8px 9px;border-radius:8px;cursor:pointer;font-family:var(--font-body)}
+.bw-x:hover{color:var(--ink);background:var(--rule-2)}
+.bw-status{display:flex;align-items:center;gap:7px;margin:9px 2px 0;font-size:13.5px;color:var(--ink-3)}
+.bw-status.err{color:var(--bad)}
+.bw-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:1px;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--rule-2)}
+.bw-row{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:12px;background:var(--surface);padding:12px 14px;border:0;width:100%;text-align:left;cursor:pointer;font-family:var(--font-body);color:var(--ink);font-size:15px}
+.bw-row:hover,.bw-row:focus-visible{background:var(--raised)}
+.bw-row .code{font-family:var(--font-code);font-weight:600;font-size:15px;color:var(--bc);font-variant-numeric:tabular-nums}
+.bw-row .lab{min-width:0;line-height:1.3}
+.bw-row .n{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bw-row mark{background:color-mix(in srgb,var(--bc) 26%,transparent);color:var(--ink);border-radius:2px;padding:0 1px}
+.bw-empty{background:var(--surface);border:1px dashed var(--rule);border-radius:10px;padding:20px 16px;color:var(--ink-2);font-size:15px;text-align:center;margin-top:12px}
+.bw-ask{margin-top:10px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px}
+.bw-ask p{margin:0 0 10px;font-family:var(--font-ui);font-weight:600;font-size:15px}
+.bw-ask .row{display:flex;flex-wrap:wrap;gap:8px}
+.bw-ask button{font-family:var(--font-code);font-weight:600;font-size:14px;color:var(--bc);background:var(--bt);border:1px solid color-mix(in srgb,var(--bc) 35%,transparent);border-radius:8px;padding:9px 13px;cursor:pointer}
+.bw-ask button span{font-family:var(--font-body);font-weight:400;color:var(--ink-2);margin-left:8px;font-size:13.5px}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0;align-items:center}
+.chip{font-family:var(--font-body);font-size:13.5px;color:var(--ink-2);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip:hover{border-color:var(--ink-3);color:var(--ink)}
+.chips-label{font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-right:2px}
+
+.note{margin-top:10px;font-size:14px;color:var(--ink-2);background:var(--tint-b);border:1px solid color-mix(in srgb,var(--band-b) 28%,transparent);border-radius:10px;padding:12px 14px}
+.note b{font-family:var(--font-ui);color:var(--ink)}
+footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);font-size:13.5px;color:var(--ink-3)}
+footer p{margin:0 0 7px;max-width:68ch}
+footer b{font-family:var(--font-ui);font-weight:600;color:var(--ink-2)}
+[data-band="A"]{--bc:var(--band-a);--bt:var(--tint-a)} [data-band="B"]{--bc:var(--band-b);--bt:var(--tint-b)}
+[data-band="C"]{--bc:var(--band-c);--bt:var(--tint-c)} [data-band="D"]{--bc:var(--band-d);--bt:var(--tint-d)}
+[data-band="E"]{--bc:var(--band-e);--bt:var(--tint-e)}
+:focus-visible{outline:2px solid var(--band-d);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0}
+.wrap{max-width:900px}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--paper) 95%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.topbar .wrap{padding-block:14px 0}
+.head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
+.setup{display:flex;gap:8px;flex-wrap:wrap}
+.setup label{display:flex;flex-direction:column;gap:3px;font-family:var(--font-ui);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.setup input,.setup select{font-family:var(--font-body);font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:9px;padding:8px 10px}
+.tabs{display:flex;gap:2px;margin-top:12px}
+.tab{font-family:var(--font-ui);font-weight:600;font-size:14px;color:var(--ink-3);background:none;border:0;border-bottom:2.5px solid transparent;padding:10px 14px;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--band-d)}
+.tally{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--rule-2);margin:18px 0 0}
+.tally div{flex:1 1 90px;min-width:0;background:var(--surface);padding:11px 13px}
+.tally .k{font-family:var(--font-ui);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+.tally .v{font-family:var(--font-code);font-weight:600;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.tally .v small{font-family:var(--font-body);font-weight:400;font-size:13px;color:var(--ink-3)}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:13px;padding:16px;margin-top:18px}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.lane{font-family:var(--font-ui);font-weight:600;font-size:13.5px;line-height:1.25;color:var(--ink-2);background:var(--raised);border:1.5px solid var(--rule);border-radius:10px;padding:12px 8px;cursor:pointer;text-align:center}
+.lane small{display:block;font-family:var(--font-body);font-weight:400;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.lane[aria-pressed="true"]{border-color:var(--lc);background:var(--lt);color:var(--ink)}
+.lane[data-lane="clean"]{--lc:var(--good);--lt:var(--tint-a)}
+.lane[data-lane="cont"]{--lc:var(--warn);--lt:var(--tint-b)}
+.lane[data-lane="tmrw"]{--lc:var(--band-d);--lt:var(--tint-d)}
+.picked{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;min-height:2px}
+.pick{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-code);font-weight:600;font-size:13.5px;color:var(--bc);background:var(--bt);border:1px solid color-mix(in srgb,var(--bc) 35%,transparent);border-radius:8px;padding:6px 7px 6px 11px}
+.pick b{font-family:var(--font-body);font-weight:400;color:var(--ink-2);font-size:13px}
+.pick button{border:0;background:none;color:var(--bc);font-size:17px;line-height:1;cursor:pointer;padding:0 3px;opacity:.7}
+.pick button:hover{opacity:1}
+.go{width:100%;margin-top:14px;font-family:var(--font-ui);font-weight:600;font-size:16px;color:var(--paper);background:var(--ink);border:0;border-radius:11px;padding:14px;cursor:pointer}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.rooms{margin-top:12px}
+.rooms input{width:100%;font-family:var(--font-code);font-size:15px;color:var(--ink);background:var(--raised);border:1px solid var(--rule);border-radius:9px;padding:10px 12px}
+.hint{font-size:12.5px;color:var(--ink-3);margin:6px 2px 0}
+.tm{margin-top:22px}
+.tm h4{margin:0 0 7px;font-family:var(--font-ui);font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);display:flex;justify-content:space-between;gap:10px}
+.rows{list-style:none;margin:0;padding:0;border:1px solid var(--rule);border-radius:11px;overflow:hidden;background:var(--rule-2);display:flex;flex-direction:column;gap:1px}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--surface);padding:10px 13px}
+.row .dot{width:9px;height:9px;border-radius:50%;background:var(--lc)}
+.row[data-lane="clean"]{--lc:var(--good)} .row[data-lane="cont"]{--lc:var(--warn)} .row[data-lane="tmrw"]{--lc:var(--band-d)}
+.row .who{min-width:0;font-size:14.5px;line-height:1.3}
+.row .who .rm{font-family:var(--font-code);font-size:12.5px;color:var(--ink-3);margin-right:7px}
+.row .who .cs{font-family:var(--font-code);font-weight:600;font-size:13.5px}
+.row .who .cs span{margin-right:6px}
+.row .who .none{color:var(--ink-3);font-size:13.5px}
+.row .del{border:0;background:none;color:var(--ink-3);font-size:19px;line-height:1;cursor:pointer;padding:3px 5px;border-radius:7px}
+.row .del:hover{color:var(--bad);background:var(--rule-2)}
+.empty-state{background:var(--surface);border:1px dashed var(--rule);border-radius:12px;padding:26px 18px;text-align:center;color:var(--ink-2);margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule-2)}
+th{font-family:var(--font-ui);font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.c{font-family:var(--font-code);font-weight:600;color:var(--bc)}
+.scroll{overflow-x:auto}
+.bar{height:7px;border-radius:4px;background:var(--bc);min-width:2px}
+.delta{font-family:var(--font-code);font-size:12.5px}
+.up{color:var(--bad)} .down{color:var(--good)} .flat{color:var(--ink-3)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{font-family:var(--font-ui);font-weight:600;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:9px;padding:10px 14px;cursor:pointer}
+.btn:hover{border-color:var(--ink-3)}
+.btn.prim{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+pre.mail{white-space:pre-wrap;font-family:var(--font-body);font-size:14.5px;line-height:1.55;background:var(--raised);border:1px solid var(--rule);border-radius:11px;padding:16px;margin:14px 0 0;color:var(--ink);overflow-x:auto}
+.teamed textarea{width:100%;min-height:110px;font-family:var(--font-code);font-size:14px;color:var(--ink);background:var(--raised);border:1px solid var(--rule);border-radius:9px;padding:10px}
+
+.demo-wrap{max-width:820px;margin:0 auto;padding:18px 16px 2px}
+.demo-banner{background:var(--tint-b);border:1px solid var(--band-b);border-left:4px solid var(--band-b);
+  color:var(--ink);border-radius:10px;padding:13px 15px;margin:0;font-size:14px;line-height:1.6;
+  font-family:var(--font-body)}
+.demo-banner b{font-family:var(--font-ui)}
+</style>
+</head><body>
+
+<div class="demo-wrap"><p class="demo-banner"><b>Demonstration build.</b> A synthetic reconstruction of a daily discharge-barrier board. Everything you enter stays in your own browser's local storage: there is no server, no network request and no patient data here. Team names are placeholders. <a href="index.html">Back to the coder &rarr;</a></p></div>
+<div class="topbar"><div class="wrap">
+  <div class="head">
+    <div>
+      <p class="eyebrow"><span>Discharge Board</span><span>PPR</span><span>78-code card</span></p>
+      <h1>Discharge Board</h1>
+    </div>
+    <div class="setup">
+      <label>Date<input type="date" id="date"></label>
+      <label>Window<select id="win"><option>PPR</option><option>Morning</option><option>Afternoon</option></select></label>
+    </div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-enter" aria-selected="true">Enter</button>
+    <button class="tab" role="tab" id="t-report" aria-selected="false">Report</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+  <div class="tally" id="tally"></div>
+
+  <div id="pane-enter">
+    <div class="card">
+      <p class="sec-head"><span>Add a patient</span><span id="teamhint"></span></p>
+      <div class="setup"><label style="flex:1">Team<select id="team"></select></label>
+        <label>&nbsp;<button class="btn" id="editteams" type="button">Teams</button></label></div>
+      <div class="teamed" id="teamed" hidden>
+        <p class="hint">One team per line. Changing this does not touch rows already entered.</p>
+        <textarea id="teamtext"></textarea>
+        <div class="btns"><button class="btn prim" id="saveteams" type="button">Save teams</button>
+          <button class="btn" id="cancelteams" type="button">Cancel</button></div>
+      </div>
+
+      <div class="lanes" id="lanes">
+        <button class="lane" data-lane="clean" type="button" aria-pressed="false">Clean<small>home today</small></button>
+        <button class="lane" data-lane="cont" type="button" aria-pressed="true">Contingent<small>home if it clears</small></button>
+        <button class="lane" data-lane="tmrw" type="button" aria-pressed="false">Tomorrow<small>or later</small></button>
+      </div>
+
+      <div class="rooms"><input id="room" type="text" placeholder="Room (optional)" autocomplete="off" inputmode="text">
+        <p class="hint">Stays on this device. Never included in the report, the copy, or the CSV.</p></div>
+
+      <div id="bwbox" style="margin-top:14px"></div>
+      <div class="picked" id="picked"></div>
+      <button class="go" id="add" type="button">Add patient</button>
+    </div>
+
+    <div id="rows"></div>
+  </div>
+
+  <div id="pane-report" hidden></div>
+
+  <footer>
+    <p><b>Everything stays in this browser.</b> Rows are saved to this device only, keyed to the date and window. Nothing is uploaded. Room numbers never leave the entry screen.</p>
+    <p><b>Matching is deterministic.</b> The same phrase always returns the same code, against a fixed printed card revision. No model call, so it works with no signal.</p>
+  </footer>
+</div>
+
+<script>
+/* Discharge-barrier coder — plain phrase in, bingo-card code out.
+   Card: a generic hospital discharge-barrier code set, 78 codes. */
+
+const BANDS = {
+  A: 'Clinical',
+  B: 'Discharge Prep',
+  C: 'Family',
+  D: 'Disposition',
+  E: 'Transport'
+};
+
+const CARD = {
+A1:'Not Medically Ready',A2:'Pending Downgrade from Critical Care',A3:'Pending Completion of IV Abx',
+A4:'Pending Diet Advancement (or removal of Tube Feeds)',A5:'Pending Removal of Isolation Barrier',
+A6:'Pending BM',A7:'Pending Removal of Sitter / Restraints',A8:'Pending Lab Result',
+A9:'Pending Imaging Study',A10:'Pending Cardiology Study',A11:'Pending Other Test Result',
+A12:'Pending Consultant Recommendation',A13:'Pending Consultant Clearance for D/C',
+A14:'Pending Psychiatry Evaluation',A15:'Pending Palliative Care Evaluation',A16:'Pending Hospice Evaluation',
+A17:'Pending Surgical Procedure',A18:'Pending IR Procedure',A19:'Pending Misc Procedure (inc Trach/PEG)',
+A20:'Pending Cardiology Consult',A21:'Pending GI Consult',A22:'Pending Neurology Consult',
+A23:'Pending Infectious Disease Consult',
+B1:'Pending Physician Discharge Order',B2:'Pending Physician Med Rec',B3:'Pending Discharge Prescriptions',
+B4:'Pending Discharge Paperwork',B5:'Nurse DC Refusal (Patient safety concern)',B6:'Pending Timely Nurse DC',
+B7:'PT/OT/ST Evaluation Pending',B8:'CM Evaluation Delay',B9:'Pending Outpatient Services Set-Up',
+B10:'Pending PCP / Follow-Up Appointment',B11:'Pending Diabetic Education',
+C1:'Pending Family Conference',C2:'Family Not Available for Teaching / Training',
+C3:'Pending Family Home Arrangements',C4:'Family Appeal - Discharge',C5:'Pending Family Appeal - Facility Choice',
+C6:'Pending Family Decision - Goals of Care',C7:'Pending Family Decision - Facility Choice',
+C8:'Pending Family Conversation with Physician',C9:'Pending Conservatorship / Guardianship',
+C10:'Unable / Unwilling to take patient home',C11:'Unable to reach family member',
+C12:'Awaiting Patient SNF / Facility Choice',
+D1:'Pending SNF/TCU Auth',D2:'Pending SNF/TCU Bed',D3:'Pending ARU/IPR Auth',D4:'Pending ARU/IPR Bed',
+D5:'Pending BH/Psych Placement',D6:'Pending LTAC Placement',D7:'Pending GIP Hospice Placement',
+D8:'Pending Outpatient Hospice Placement',D9:'Pending AFH (Adult Family Home) Placement',
+D10:'Pending Assisted Living Placement',D11:'Pending Congregate Placement',D12:'Pending HLOC Transfer',
+D13:'Pending DME/Home Equipment',D14:'Pending Home Health Auth (inc IV Abx)',
+D15:'Pending Home Health Setup / Arrangement (including Home Infusion)',
+D16:'Pending Outpatient HD Chair Arrangement',D17:'Pending Medicare/Medicaid',D18:'Homeless Placement',
+D19:'SNF Will Not Admit on Weekend',D20:'SNF Not Responding to Referral',
+D21:'Pending Long Term Care Placement',D22:'Pending DSHS Assessment',D23:'Pending SNF Financial / Private Pay',
+D24:'Pending Chemical Dependency / SUD Placement',D25:'Pending ITA Process / Bed',D26:'Pending DME Authorization',
+E1:'Needs Transport Arranged (inc No Ride)',E2:'Pending / Late Family Transport',E3:'Pending/Late Med Car Ride',
+E4:'Pending/Late Ambulance Ride',E5:'Pending/Late Lyft/Uber/Taxi Ride',E6:'Taxi Voucher Needed'
+};
+
+/* Synthetic frequency weights. The production build uses counts observed on a
+   real board; those are operational data and are not published. These are
+   generated from a seeded RNG and are used only to break ties between codes
+   that score identically. */
+const FREQ = {A1:2,A11:1,A13:1,A14:3,A15:1,A2:4,A21:1,A22:39,A23:1,A4:1,A6:1,A7:3,A9:1,B1:13,B10:1,B11:34,B6:1,B7:1,B9:10,C10:1,C12:5,C2:1,C3:1,C4:16,C5:1,C6:1,C7:1,D1:1,D11:29,D14:1,D20:1,D21:1,D22:7,D24:6,D5:21,D8:1,E1:2,E3:1,E5:46,E6:18};
+
+/* Spoken-form repairs. Dictation mangles clinical abbreviations more than it mangles English,
+   so these run before any matching. "SNF" is the one that broke the first voice test. */
+const ALIASES = [
+  /* People type contractions without the apostrophe, and normalize() has already turned
+     any apostrophe into a space. Fold both spellings onto one canonical form. */
+  [/\b(has|have|had)n ?t\b/g,' has not '], [/\b(is|was|were|are)n ?t\b/g,' is not '],
+  [/\b(do|does|did)n ?t\b/g,' does not '], [/\b(could|would|should)n ?t\b/g,' would not '],
+  [/\bwo ?n ?t\b/g,' will not '], [/\bcan ?n? ?t\b/g,' can not '],
+  [/\bsnif+(le|led|les|y)?\b/g,' snf '], [/\bsnuff(y|le)?\b/g,' snf '], [/\bsniffed\b/g,' snf '],
+  [/\bs n f\b/g,' snf '], [/\bes+ en ef\b/g,' snf '], [/\bskilled nursing( facility)?\b/g,' snf '],
+  [/\bnursing home\b/g,' snf '], [/\bsub ?acute\b/g,' snf '],
+  [/\bt ?c ?u\b/g,' tcu '], [/\btea ?cup\b/g,' tcu '],
+  [/\ba ?r ?u\b/g,' aru '], [/\bi ?p ?r\b/g,' aru '], [/\bacute rehab(ilitation)?\b/g,' aru '],
+  [/\binpatient rehab(ilitation)?\b/g,' aru '],
+  [/\bl ?t ?a ?c?h?\b/g,' ltac '], [/\bel ?ta(c|ck)h?\b/g,' ltac '], [/\blong term acute\b/g,' ltac '],
+  [/\bg ?i ?p\b/g,' gip '], [/\bjip\b/g,' gip '], [/\bgyp\b/g,' gip '],
+  [/\bi ?t ?a\b/g,' ita '], [/\bida\b/g,' ita '], [/\beye te?a+ ?a?\b/g,' ita '], [/\binvoluntary( treatment)?\b/g,' ita '],
+  [/\bd ?m ?e\b/g,' dme '], [/\bdurable medical equipment\b/g,' dme '],
+  [/\ba ?f ?h\b/g,' afh '], [/\badult family home\b/g,' afh '],
+  [/\bd ?s ?h ?s\b/g,' dshs '], [/\bde ?shaw\b/g,' dshs '], [/\bdishes\b/g,' dshs '],
+  [/\bh ?l ?o ?c\b/g,' hloc '], [/\bhigher level of care\b/g,' hloc '],
+  [/\bl ?t ?c\b/g,' ltc '], [/\blong[ -]?term care\b/g,' ltc '], [/\bcustodial\b/g,' ltc '],
+  [/\bhemo ?dialysis\b/g,' dialysis '], [/\bh ?d chair\b/g,' dialysis chair '],
+  [/\bpsyche?\b/g,' psych '], [/\bpsychiatr(y|ic)\b/g,' psych '],
+  [/\bb ?h\b/g,' psych '], [/\bbehavio(u)?ral health\b/g,' psych '],
+  [/\bbowel movement\b/g,' bm '], [/\bb ?m\b/g,' bm '],
+  [/\bantibiotics?\b/g,' abx '], [/\ba ?b ?x\b/g,' abx '],
+  [/\bcase manage(r|ment|rs)\b/g,' cm '], [/\bsocial work(er|ers)?\b/g,' cm '], [/\bc ?m\b/g,' cm '],
+  [/\bp ?c ?p\b/g,' pcp '], [/\bprimary care( doctor| provider| physician| doc)?\b/g,' pcp '],
+  [/\binterventional radiology\b/g,' ir '], [/\bi ?r\b/g,' ir '],
+  [/\bphysical therapy\b/g,' pt ot '], [/\boccupational therapy\b/g,' pt ot '],
+  [/\bspeech( therapy| path\w*)?\b/g,' pt ot '], [/\bs ?l ?p\b/g,' pt ot '],
+  [/\bp ?t ?\/? ?o ?t(\/? ?s ?t)?\b/g,' pt ot '], [/\btherap(y|ist|ists)\b/g,' pt ot '],
+  [/\bpick ?[ -]?up\b/g,' pickup '], [/\bmed ?[ -]?car\b/g,' medcar '],
+  [/\bguardian(ship)?\b/g,' guardianship '], [/\bconservator(ship)?\b/g,' guardianship '],
+  [/\bgoals of care\b/g,' goalsofcare '], [/\bg ?o ?c\b/g,' goalsofcare '],
+  [/\bmed ?rec(onciliation)?\b/g,' medrec '],
+  [/\bfoster\b/g,' afh '], [/\badult home\b/g,' afh '],
+  [/\bultra ?sound\b/g,' imaging '], [/\bc ?t( scan)?\b/g,' imaging '], [/\bm ?r ?i\b/g,' imaging '],
+  [/\bx[ -]?ray\b/g,' imaging '], [/\bscan\b/g,' imaging '],
+  [/\becho(cardiogram)?\b/g,' cardiacstudy '], [/\bstress test\b/g,' cardiacstudy '],
+  [/\bcath(eterization)?\b/g,' cardiacstudy '], [/\btelemetry\b/g,' cardiacstudy '],
+  [/\bcards\b/g,' cardiology '], [/\bg ?i\b/g,' gi '], [/\bneuro(logy)?\b/g,' neurology '],
+  [/\bi ?d\b/g,' infectiousdisease '], [/\binfectious disease\b/g,' infectiousdisease '],
+  [/\bperc\w* endoscopic gastrostomy\b/g,' peg '], [/\bp ?e ?g\b/g,' peg '],
+  [/\btrach(eostomy)?\b/g,' trach ']
+];
+
+const SNF   = 'snf|tcu';
+const REHAB = 'aru|rehab';
+const AUTH  = 'auth|authorization|authorisation|approval|approve|approved|insurance|payer|payor|peer to peer|denial|denied|prior ?auth|pre ?auth';
+const BED   = 'bed|beds|accept|accepted|acceptance|no beds|open bed|availability|spot|placement';
+const WAIT  = 'wait|waiting|pending|needs|need|awaiting';
+
+/* Each pattern is [weight, ...groups]; every group must match somewhere in the phrase. */
+const RULES = {
+  A1:[[10,'not medically ready|medically ready|not medical\\w* ready'],[9,'still sick|not ready medical|needs more time|clinical(ly)? improv|improving|not stable|unstable']],
+  A2:[[10,'downgrade|step ?down|out of (the )?(icu|ccu)|icu|ccu|critical care']],
+  A3:[[10,'abx'],[6,'iv abx|finish\\w* abx|course of abx|last dose']],
+  A4:[[10,'diet|tube feed|tube ?feeds|npo|advance\\w* diet|swallow( eval)?|dysphagia']],
+  A5:[[10,'isolation|contact precaution|precautions|c ?diff|mrsa|covid|droplet']],
+  A6:[[10,'bm|constipat\\w*|has not gone|hasn t gone|stool|ileus']],
+  A7:[[10,'sitter|restraint|restraints|one to one|1 ?to ?1']],
+  A8:[[10,'lab|labs|blood (work|culture)|culture|cultures|inr|troponin|level|results? pending']],
+  A9:[[10,'imaging|radiology read|read on the|final read']],
+  A10:[[10,'cardiacstudy'],[8,'cardiology','study|test|echo|monitor']],
+  A11:[[8,'other test|test result|study result|pending result|pending test']],
+  A12:[[10,'recommendation|recs|rec from|weigh in|opinion|input','consult|consultant|specialist|cardiology|gi|neurology|infectiousdisease|surg\\w*|nephrology|pulm\\w*'],
+       [7,'consult|consultant|specialist','pending|waiting|awaiting|has not seen|does not see|hasn t seen|come by|came by|to see'],[5,'consult|consultant|specialist']],
+  A13:[[10,'clear|clearance|cleared|sign ?off|signed off|ok to (go|discharge)|okay to (go|discharge)|green light','consult|consultant|specialist|surg\\w*|cardiology|gi|neurology|infectiousdisease|ortho\\w*|nephrology'],[5,'clearance|clear']],
+  A14:[[10,'psych','eval\\w*|assess\\w*|to see|consult'],[5,'psych']],
+  A15:[[10,'palliative']],
+  A16:[[10,'hospice','eval\\w*|assess\\w*|consult|to see|referral']],
+  A17:[[10,'surgery|surgical|operation|or|operating room|procedure in the or']],
+  A18:[[10,'ir','procedure|drain|biopsy|line|tap|pending|waiting']],
+  A19:[[10,'peg|trach|misc procedure|endoscopy|colonoscopy|bronch\\w*|procedure']],
+  A20:[[10,'cardiology','consult|to see|see (the|this) (patient|pt)|has not seen|does not see|hasn t seen|come by|came by|clearance|clear']],
+  A21:[[10,'gi','consult|to see|has not seen|does not see|hasn t seen|come by|came by|clearance|clear|scope']],
+  A22:[[10,'neurology','consult|to see|has not seen|does not see|hasn t seen|come by|came by|clearance|clear']],
+  A23:[[10,'infectiousdisease','consult|to see|has not seen|does not see|hasn t seen|come by|came by|clearance|clear|abx plan']],
+  B1:[[10,'discharge order|dc order|d ?c order|order not (in|written)|write the order|orders? pending']],
+  B2:[[10,'medrec|medication reconcil\\w*']],
+  B3:[[10,'prescription|prescriptions|scripts?|rx|meds to go|pharmacy']],
+  B4:[[10,'paperwork|discharge summary|dc summary|avs|after visit|packet|forms']],
+  B5:[[10,'nurse','refus\\w*|will not (let|discharge)|won t (let|discharge)|safety concern|pushing back']],
+  B6:[[10,'nurse','slow|timely|has not|hasn t|delay|waiting on (the )?nurse|discharging']],
+  B7:[[10,'pt ot'],[8,'pt ot','eval\\w*|pending|waiting|clear|rec'],[9,'pt|p t','eval\\w*|cleared|clearance|ambulat\\w*|has not seen|does not see|hasn t seen|come by|came by|recs|to clear']],
+  B8:[[10,'cm'],[8,'cm','eval\\w*|delay|has not|hasn t|waiting|slow|to see']],
+  B9:[[10,'outpatient','services|set ?up|setup|arrange\\w*|referral|infusion|follow'],
+      [8,'outpatient services|home infusion set']],
+  B10:[[10,'pcp'],[8,'follow ?up','appointment|appt|schedul\\w*']],
+  B11:[[10,'diabetic|diabetes|insulin','teach\\w*|educat\\w*|train\\w*|demo']],
+  C1:[[10,'family','conference|meeting|meet']],
+  C2:[[10,'family','teach\\w*|training|train|not available|unavailable|can not come in|cannot come in']],
+  C3:[[10,'family','arrang\\w*|house|ramp|hospital bed at home|get the (house|home) ready']],
+  C4:[[10,'family','appeal|appealing','discharge|dc|leav\\w*']],
+  C5:[[10,'family','appeal|appealing','facility|snf|placement|choice']],
+  C6:[[10,'goalsofcare'],[8,'family','goals|code status|comfort care|decision about care']],
+  C7:[[10,'family','choos\\w*|choice|decid\\w*|decision|pick\\w*','facility|snf|place|home|where']],
+  C8:[[10,'family','talk|conversation|speak|call back|update|discuss','physician|doctor|md|me|provider']],
+  C9:[[10,'guardianship|dpoa fight|power of attorney dispute']],
+  C10:[[12,'family|son|daughter|wife|husband|spouse|caregiver','will not take|unwilling|unable to take|refus\\w* to take|can not care|cannot care|no one to care']],
+  C11:[[10,'family|next of kin|nok|son|daughter','unreachable|can not reach|cannot reach|not answering|no answer|unable to reach|no contact']],
+  C12:[[10,'patient','choos\\w*|choice|decid\\w*|picking|deciding|hasn t picked|has not picked','snf|facility|place']],
+  D1:[[12,SNF,AUTH],[9,SNF,'pending '+AUTH],[5,SNF]],
+  D2:[[12,SNF,BED],[7,SNF,'no bed|waiting on a bed'],[5,SNF]],
+  D3:[[12,REHAB,AUTH],[5,REHAB]],
+  D4:[[12,REHAB,BED],[9,REHAB,'placement|accept|no bed'],[5,REHAB]],
+  D5:[[12,'psych','bed|placement|facility|transfer|accept|unit'],[9,'psych','waiting|pending|need'],[5,'psych']],
+  D6:[[12,'ltac']],
+  D7:[[12,'gip'],[10,'hospice','inpatient|bed|facility|house|gip|unit'],[5,'hospice']],
+  D8:[[12,'hospice','home|outpatient|at home|discharge home|referral home'],[8,'home hospice'],[5,'hospice']],
+  D9:[[12,'afh']],
+  D10:[[12,'assisted living|a ?l ?f|memory care']],
+  D11:[[12,'congregate|group home|shelter care|board and care|adult care home']],
+  D12:[[12,'hloc'],[10,'transfer','tertiary|higher level|another hospital|accepting facility']],
+  D13:[[11,'dme','equipment|home|deliver\\w*|bed|walker|wheelchair|oxygen|o2'],[8,'walker|wheelchair|hospital bed|oxygen|commode|home equipment']],
+  D14:[[12,'home health',AUTH],[11,'home (health|care)','abx|infusion',AUTH]],
+  D15:[[11,'home health'],[9,'home (health|care|infusion)','set ?up|setup|arrange\\w*|start of care|referral']],
+  D16:[[12,'dialysis','chair|outpatient|slot|clinic|schedul\\w*'],[9,'dialysis']],
+  D17:[[11,'medicaid|medicare','pending|application|apply|spend down|eligib\\w*|activat\\w*']],
+  D18:[[12,'homeless|no home|unhoused|nowhere to go|no address|street']],
+  D19:[[13,SNF,'weekend|saturday|sunday|will not admit|no weekend admit']],
+  D20:[[13,SNF,'not respond\\w*|no response|not answer\\w*|no call ?back|not calling|ghost\\w*|silent|has not gotten back']],
+  D21:[[12,'ltc']],
+  D22:[[12,'dshs']],
+  D23:[[12,SNF,'financial|private pay|self pay|money|cost|pay out of pocket|funding'],[10,'private pay|spend down']],
+  D24:[[12,'chemical dependency|sud|substance|detox|rehab for (drugs|alcohol)|addiction']],
+  D25:[[13,'ita'],[10,'detain\\w*|involuntary|court hold']],
+  D26:[[13,'dme',AUTH]],
+  E1:[[10,'transport|ride|pickup','need|needs|no |arrang\\w*|waiting|pending|without'],[8,'no ride|needs transport|transport not arranged'],[6,'transport|ride|pickup']],
+  E2:[[12,'family|son|daughter|wife|husband|spouse','pickup|pick|ride|late|transport|coming|on the way']],
+  E3:[[13,'medcar']],
+  E4:[[13,'ambulance|als|bls|gurney|stretcher|ems']],
+  E5:[[13,'uber|lyft|taxi|cab|rideshare']],
+  E6:[[14,'voucher'],[12,'taxi|cab|bus','voucher|ticket|pass']]
+};
+
+function normalize(raw){
+  let s = ' ' + String(raw||'').toLowerCase()
+    .replace(/[^a-z0-9/ ]+/g,' ')
+    .replace(/\s+/g,' ') + ' ';
+  for (const [re, rep] of ALIASES) s = s.replace(re, rep);
+  return s.replace(/\s+/g,' ');
+}
+
+/* Room numbers are stripped and never used. Nothing that identifies a patient
+   should travel with a barrier phrase. */
+function stripRooms(s){
+  return s.replace(/\b[a-e]?[ -]?\d{3,4}(\s*[-/]?\s*\d)?\b/g,' ');
+}
+
+const CACHE = new Map();
+function hit(s, group){
+  let re = CACHE.get(group);
+  if (!re){ re = new RegExp('(?:^| )(?:' + group + ')(?:$| )'); CACHE.set(group, re); }
+  return re.test(s);
+}
+
+function matchBarrier(raw){
+  const s = normalize(stripRooms(normalize(raw)));
+  if (!s.trim()) return [];
+  const scored = [];
+  for (const code of Object.keys(RULES)){
+    let best = 0, extra = 0;
+    for (const pat of RULES[code]){
+      const w = pat[0];
+      let ok = true;
+      for (let i = 1; i < pat.length; i++) if (!hit(s, pat[i])) { ok = false; break; }
+      if (ok){ if (w > best){ extra += best; best = w; } else extra += w; }
+    }
+    if (best > 0) scored.push({ code, score: best + Math.min(extra, 3) * 0.4 + Math.min(FREQ[code]||0, 24) * 0.04 });
+  }
+  scored.sort((a,b) => b.score - a.score || (FREQ[b.code]||0) - (FREQ[a.code]||0));
+  // A1 is 21% of the board already. It never wins on a phrase that names something specific.
+  if (scored.length > 1 && scored[0].code === 'A1' && scored[1].score >= 9) {
+    scored.push(scored.shift());
+    scored.sort((a,b) => b.score - a.score);
+  }
+  return scored.slice(0,4).map(x => ({
+    code: x.code, label: CARD[x.code], band: x.code[0],
+    score: x.score, freq: FREQ[x.code] || 0,
+    close: false
+  }));
+}
+
+/* The one follow-up question worth asking, when two siblings are genuinely close. */
+const SPLITS = [
+  [['D1','D2'], 'Authorization not back, or authorized but no bed?'],
+  [['D3','D4'], 'Authorization not back, or authorized but no bed?'],
+  [['A12','A13'], 'Waiting on their recommendation, or on clearance to discharge?'],
+  [['A10','A20'], 'Waiting on the study, or on the cardiologist?'],
+  [['A16','D7'], 'Hospice evaluation not done, or evaluated and waiting on a bed?'],
+  [['D7','D8'], 'Inpatient hospice bed, or hospice at home?'],
+  [['A14','D5'], 'Psychiatry has not seen them, or seen and waiting on a bed?'],
+  [['D14','D15'], 'Authorization not back, or authorized and being set up?'],
+  [['D13','D26'], 'Equipment not delivered, or authorization not back?'],
+  [['C7','C12'], 'The family is deciding, or the patient is?'],
+  [['D2','D21'], 'Short-term SNF bed, or long-term care?']
+];
+
+function splitFor(results){
+  if (results.length < 2) return null;
+  const top = results.slice(0,3).map(r => r.code);
+  for (const [pair, q] of SPLITS){
+    if (pair.every(c => top.includes(c))) return { pair, q };
+  }
+  if (results[0].score - results[1].score < 1.2) return { pair:[results[0].code, results[1].code], q:'Two codes fit. Pick the one that names the actual delay.' };
+  return null;
+}
+
+
+
+/* Words people actually type that are not printed on the card. Search only; never shown. */
+const SYN = {
+A1:'medically ready clinical improvement still sick',
+A2:'icu ccu critical care downgrade step down',
+A3:'antibiotics iv abx',
+A4:'tube feeds npo swallow dysphagia',
+A5:'isolation precautions c diff mrsa covid',
+A6:'bowel movement constipation stool',
+A7:'sitter restraints one to one',
+A8:'labs blood work cultures inr',
+A9:'ct mri xray ultrasound scan radiology read',
+A10:'echo stress test cath telemetry cardiac',
+A11:'test result pending study',
+A12:'recs recommendations consultant specialist',
+A13:'clearance cleared sign off ok to go green light',
+A14:'psych psychiatry evaluation',
+A15:'palliative',
+A16:'hospice evaluation referral',
+A17:'surgery operating room',
+A18:'interventional radiology drain biopsy',
+A19:'trach peg endoscopy colonoscopy bronch',
+A20:'cards cardiology',
+A21:'gi gastroenterology scope',
+A22:'neuro neurology',
+A23:'id infectious disease',
+B1:'dc order discharge order',
+B2:'med rec medication reconciliation',
+B3:'scripts rx pharmacy meds',
+B4:'avs discharge summary packet forms',
+B5:'nurse refusal safety',
+B6:'nurse slow timely',
+B7:'physical therapy occupational therapy speech slp pt ot st ambulate',
+B8:'case management case manager social work cm',
+B9:'outpatient services home infusion setup',
+B10:'pcp primary care follow up appointment',
+B11:'diabetes insulin teaching',
+C1:'family meeting',
+C2:'family teaching training unavailable',
+C3:'house ramp home arrangements',
+C4:'appeal discharge',
+C5:'appeal facility',
+C6:'goals of care code status comfort care',
+C7:'family choosing facility',
+C8:'family wants to talk to doctor',
+C9:'guardianship conservatorship dpoa',
+C10:'family will not take unwilling caregiver no one to care',
+C11:'cannot reach family no answer next of kin',
+C12:'patient choosing facility has not picked',
+D1:'peer to peer p2p denial denied appeal prior auth snf auth tcu authorization insurance payer approval',
+D2:'snf bed no beds tcu',
+D3:'peer to peer p2p denial denied appeal prior auth aru ipr acute rehab inpatient rehab auth',
+D4:'aru bed rehab bed ipr',
+D5:'psych behavioral health bh bed',
+D6:'ltac long term acute care',
+D7:'gip inpatient hospice bed',
+D8:'home hospice outpatient',
+D9:'afh adult family home foster',
+D10:'alf memory care assisted',
+D11:'group home board and care shelter',
+D12:'hloc higher level of care transfer tertiary',
+D13:'walker wheelchair oxygen commode equipment hospital bed',
+D14:'peer to peer p2p denial denied appeal home health auth authorization',
+D15:'home health home infusion start of care',
+D16:'dialysis hemodialysis hd chair',
+D17:'medicaid medicare spend down eligibility',
+D18:'homeless unhoused no address street',
+D19:'weekend admit saturday sunday',
+D20:'no response not answering referral ghosting',
+D21:'ltc custodial long term',
+D22:'dshs assessment',
+D23:'private pay self pay financial funding',
+D24:'detox substance sud addiction chemical dependency',
+D25:'ita involuntary detained court hold',
+D26:'peer to peer p2p denial denied appeal dme authorization equipment auth',
+E1:'no ride transport pickup',
+E2:'family late pickup',
+E3:'med car medcar',
+E4:'ambulance ems gurney stretcher',
+E5:'uber lyft taxi cab rideshare',
+E6:'voucher bus pass'
+};
+
+/* Type-ahead. Merges what the phrase means with what the words literally match,
+   so a half-typed word still surfaces the right row of the card. */
+function suggest(q, limit){
+  limit = limit || 8;
+  var raw = String(q||'').trim();
+  if (!raw) return [];
+  var out = {};
+  matchBarrier(raw).forEach(function(r,i){
+    out[r.code] = {code:r.code,label:r.label,band:r.band,freq:r.freq,rank:520 + r.score*28 - i*4, via:'phrase'};
+  });
+  var needle = raw.toLowerCase().replace(/[^a-z0-9/ ]+/g,' ').replace(/\s+/g,' ').trim();
+  if (needle){
+    var toks = needle.split(' ').filter(function(t){return t.length>0});
+    Object.keys(CARD).forEach(function(code){
+      var lc = code.toLowerCase(), lab = (CARD[code] + ' ' + (SYN[code]||'')).toLowerCase();
+      var words = lab.split(/[^a-z0-9]+/).filter(Boolean);
+      var labWords = CARD[code].toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+      var s = 0;
+      if (lc === needle) s = 940;
+      else if (lc.indexOf(needle) === 0) s = 760;
+      var hitWord = function(t){
+        if (t.length < 2) return false;
+        if (t.length >= 4 && lab.indexOf(t) >= 0) return true;
+        for (var i=0;i<words.length;i++) if (words[i].indexOf(t) === 0) return true;
+        return false;
+      };
+      var n = toks.filter(hitWord).length;
+      var nStrong = toks.filter(function(t){ return t.length >= 3 && hitWord(t); }).length;
+      if (n === toks.length) s = Math.max(s, 430 + toks.length*20 + (labWords[0].indexOf(toks[0])===0 ? 30 : 0));
+      else if (nStrong > 0) s = Math.max(s, 150 + nStrong*35);
+      if (s){
+        var prev = out[code];
+        if (!prev) out[code] = {code:code,label:CARD[code],band:code[0],freq:FREQ[code]||0,rank:s,via:'text'};
+        else { prev.via = 'both'; if (s > prev.rank) prev.rank = s; }
+      }
+    });
+  }
+  return Object.keys(out).map(function(k){return out[k]})
+    .sort(function(a,b){ return b.rank - a.rank || b.freq - a.freq || (a.code < b.code ? -1 : 1); })
+    .slice(0, limit);
+}
+</script>
+<script>
+/* BarrierWidget: one input that takes speech or typing and returns card codes.
+   Deterministic, offline, no model call. Reused by the lookup page and the board app. */
+(function(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var MIC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg>';
+  var STOP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+
+  /* Highlight what the person actually typed, so the eye lands on the match. */
+  function mark(label, q){
+    var toks = String(q||'').toLowerCase().split(/[^a-z0-9]+/).filter(function(t){return t.length>=2});
+    if(!toks.length) return esc(label);
+    var spans = [], low = label.toLowerCase();
+    toks.forEach(function(t){
+      var i = 0;
+      while(i < low.length){
+        var j = low.indexOf(t, i);
+        if(j < 0) break;
+        var pre = j===0 || !/[a-z0-9]/.test(low[j-1]);
+        if(pre || t.length>=4) spans.push([j, j+t.length]);
+        i = j + 1;
+      }
+    });
+    if(!spans.length) return esc(label);
+    spans.sort(function(a,b){return a[0]-b[0]});
+    var merged = [spans[0]];
+    for(var k=1;k<spans.length;k++){
+      var last = merged[merged.length-1];
+      if(spans[k][0] <= last[1]) last[1] = Math.max(last[1], spans[k][1]);
+      else merged.push(spans[k]);
+    }
+    var out = '', at = 0;
+    merged.forEach(function(s){
+      out += esc(label.slice(at, s[0])) + '<mark>' + esc(label.slice(s[0], s[1])) + '</mark>';
+      at = s[1];
+    });
+    return out + esc(label.slice(at));
+  }
+
+  function BarrierWidget(root, opts){
+    opts = opts || {};
+    var limit = opts.limit || 8;
+    var self = this;
+    root.innerHTML =
+      '<div class="bw-field">'+
+        '<input class="bw-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" '+
+          'enterkeyhint="search" placeholder="'+esc(opts.placeholder||'Say or type the barrier')+'" aria-label="Discharge barrier">'+
+        '<button class="bw-x" type="button" hidden aria-label="Clear">&times;</button>'+
+        '<button class="bw-btn bw-mic" type="button" hidden aria-label="Speak the barrier">'+MIC+'</button>'+
+      '</div>'+
+      '<div class="bw-status" role="status"></div>'+
+      '<div class="bw-ask" hidden></div>'+
+      '<ul class="bw-list" hidden></ul>'+
+      '<div class="bw-empty" hidden></div>';
+
+    var field  = root.querySelector('.bw-field');
+    var input  = root.querySelector('.bw-input');
+    var xBtn   = root.querySelector('.bw-x');
+    var micBtn = root.querySelector('.bw-mic');
+    var status = root.querySelector('.bw-status');
+    var askBox = root.querySelector('.bw-ask');
+    var list   = root.querySelector('.bw-list');
+    var empty  = root.querySelector('.bw-empty');
+
+    this.input = input;
+    this.results = [];
+
+    function say(msg, isErr){
+      status.textContent = msg || '';
+      status.classList.toggle('err', !!isErr);
+    }
+
+    function render(){
+      var q = input.value.trim();
+      xBtn.hidden = !q;
+      if(!q){
+        self.results = [];
+        list.hidden = true; askBox.hidden = true;
+        empty.hidden = !opts.restHint;
+        if(opts.restHint) empty.textContent = opts.restHint;
+        if(opts.onChange) opts.onChange([], [], '');
+        return;
+      }
+      empty.hidden = true;
+      var res  = matchBarrier(q);
+      var sugg = suggest(q, limit);
+      self.results = res;
+
+      /* The one question that separates two codes people confuse. */
+      var sp = res.length ? splitFor(res) : null;
+      if(sp){
+        askBox.hidden = false;
+        askBox.innerHTML = '<p>'+esc(sp.q)+'</p><div class="row">'+
+          sp.pair.map(function(c){
+            return '<button type="button" data-code="'+c+'" data-band="'+c[0]+'">'+c+
+              '<span>'+esc(CARD[c])+'</span></button>';
+          }).join('')+'</div>';
+      } else {
+        askBox.hidden = true; askBox.innerHTML = '';
+      }
+
+      if(!sugg.length){
+        list.hidden = true; list.innerHTML = '';
+        empty.hidden = false;
+        empty.textContent = 'Nothing matched. Try a plainer word: snf, auth, bed, ride, family, insurance.';
+      } else {
+        list.hidden = false;
+        list.innerHTML = sugg.map(function(r){
+          var n = FREQ[r.code] ? FREQ[r.code] + '&times;' : '';
+          return '<li><button class="bw-row" type="button" data-code="'+r.code+'" data-band="'+r.band+'">'+
+            '<span class="code">'+r.code+'</span>'+
+            '<span class="lab">'+mark(r.label, q)+'</span>'+
+            '<span class="n">'+n+'</span></button></li>';
+        }).join('');
+      }
+      if(opts.onChange) opts.onChange(res, sugg, q);
+    }
+
+    function pick(code){
+      if(opts.onPick) opts.onPick(code, CARD[code]);
+      if(opts.clearOnPick){ input.value=''; render(); input.focus(); }
+    }
+
+    root.addEventListener('click', function(e){
+      var b = e.target.closest('[data-code]');
+      if(b && root.contains(b)) pick(b.getAttribute('data-code'));
+    });
+    input.addEventListener('input', render);
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        var first = list.querySelector('.bw-row');
+        if(first) pick(first.getAttribute('data-code'));
+      } else if(e.key === 'Escape'){ input.value=''; render(); }
+    });
+    xBtn.addEventListener('click', function(){ input.value=''; render(); input.focus(); });
+
+    /* ---- on-screen mic: phone keyboards often have no dictation key ---- */
+    var rec = null, listening = false;
+    if(SR){
+      micBtn.hidden = false;
+      micBtn.addEventListener('click', function(){
+        if(listening){ try{ rec.stop(); }catch(_){} return; }
+        try{
+          rec = new SR();
+        }catch(err){ say('Speech is not available in this browser. Type instead.', true); micBtn.hidden = true; return; }
+        rec.lang = 'en-US';
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.maxAlternatives = 1;
+        var base = input.value ? input.value.replace(/\s+$/,'') + ' ' : '';
+        rec.onstart = function(){
+          listening = true;
+          micBtn.classList.add('live'); field.classList.add('live');
+          micBtn.innerHTML = STOP; micBtn.setAttribute('aria-label','Stop listening');
+          say('Listening. Say the barrier, not the patient.');
+        };
+        rec.onresult = function(ev){
+          var txt = '';
+          for(var i=0;i<ev.results.length;i++) txt += ev.results[i][0].transcript;
+          input.value = base + txt;
+          render();
+        };
+        rec.onerror = function(ev){
+          var m = {
+            'not-allowed':'Microphone blocked. Allow it in the browser address bar, or type instead.',
+            'service-not-allowed':'Microphone blocked by the device. Type instead.',
+            'no-speech':'Did not catch that. Tap the mic and try again.',
+            'audio-capture':'No microphone found. Type instead.',
+            'network':'Speech needs a connection. Type instead.'
+          }[ev.error] || 'Speech stopped. Type instead.';
+          say(m, true);
+        };
+        rec.onend = function(){
+          listening = false;
+          micBtn.classList.remove('live'); field.classList.remove('live');
+          micBtn.innerHTML = MIC; micBtn.setAttribute('aria-label','Speak the barrier');
+          if(!status.classList.contains('err')) say('');
+          render();
+        };
+        try{ rec.start(); }
+        catch(err){ say('Could not start the mic. Type instead.', true); }
+      });
+    } else {
+      micBtn.hidden = true;
+      say('This browser has no on-screen mic. Use the mic key on your keyboard, or type.');
+    }
+
+    this.set = function(v){ input.value = v; render(); };
+    this.clear = function(){ input.value=''; render(); };
+    this.focus = function(){ input.focus(); };
+    this.supportsMic = !!SR;
+    render();
+  }
+  window.BarrierWidget = BarrierWidget;
+  window.bwMark = mark;
+})();
+</script>
+<script>
+(function(){
+  var LANES = {clean:'Clean', cont:'Contingent', tmrw:'Tomorrow'};
+  var DEF_TEAMS = (function(){ var t=[]; for(var i=1;i<=17;i++) t.push('Team '+i); t.push('Teaching Captain'); return t; })();
+
+  /* Synthetic prior boards. The production build compares against counts
+     measured on real boards; those are operational data and are not
+     published. Shape and spread are representative. */
+  var BASE = [
+    {d:'Baseline 1', clean:27, cont:60, tmrw:21},
+    {d:'Baseline 2', clean:22, cont:57, tmrw:20},
+    {d:'Baseline 3', clean:12, cont:43, tmrw:22},
+    {d:'Baseline 4', clean:32, cont:53, tmrw:22},
+    {d:'Baseline 5', clean:28, cont:49, tmrw:20}
+  ];
+  /* Synthetic prior-period distribution, percent of all coded barriers. */
+  var OCT = {A14:1,A2:1,A22:14,A7:1,B1:5,B11:12,B9:4,C12:2,C4:6,D11:11,D22:3,D24:2,D5:8,E5:17,E6:7};
+
+  var $ = function(s){ return document.querySelector(s) };
+  var esc = function(s){ return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) };
+  var pct = function(n,d){ return d ? Math.round(n*100/d) + '%' : '0%' };
+
+  var state = {teams:DEF_TEAMS.slice(), rows:[]};
+  var draft = {lane:'cont', codes:[]};
+
+  function key(){ return 'pdb:' + $('#date').value + ':' + $('#win').value }
+  function save(){ try{ localStorage.setItem(key(), JSON.stringify(state)); }catch(e){} }
+  function load(){
+    var s = null;
+    try{ s = JSON.parse(localStorage.getItem(key()) || 'null'); }catch(e){}
+    state = (s && s.rows) ? s : {teams:DEF_TEAMS.slice(), rows:[]};
+    if(!state.teams || !state.teams.length) state.teams = DEF_TEAMS.slice();
+    fillTeams(); drawAll();
+  }
+
+  function fillTeams(){
+    var sel = $('#team'), cur = sel.value;
+    sel.innerHTML = state.teams.map(function(t){ return '<option>'+esc(t)+'</option>' }).join('');
+    if(state.teams.indexOf(cur) >= 0) sel.value = cur;
+  }
+
+  /* ---------- tallies ---------- */
+  function counts(){
+    var c = {clean:0, cont:0, tmrw:0}, teams = {}, codes = {}, coded = 0;
+    state.rows.forEach(function(r){
+      c[r.lane]++; teams[r.team] = 1;
+      r.codes.forEach(function(x){ codes[x] = (codes[x]||0)+1; coded++; });
+    });
+    c.total = state.rows.length;
+    c.teams = Object.keys(teams).length;
+    c.codes = codes; c.coded = coded;
+    c.home = c.total ? Math.round(c.clean*100/c.total) : 0;
+    return c;
+  }
+
+  function drawTally(){
+    var c = counts();
+    $('#tally').innerHTML =
+      cell('Teams in', c.teams + '<small>/' + state.teams.length + '</small>') +
+      cell('Patients', c.total) +
+      cell('Clean', c.clean) +
+      cell('Contingent', c.cont) +
+      cell('Tomorrow', c.tmrw) +
+      cell('Going home', c.home + '%');
+    function cell(k,v){ return '<div><div class="k">'+k+'</div><div class="v">'+v+'</div></div>' }
+  }
+
+  /* ---------- entry ---------- */
+  var W = new BarrierWidget($('#bwbox'), {
+    placeholder:'Say or type the barrier',
+    limit:6,
+    clearOnPick:true,
+    restHint:'Tap the mic or type. Pick as many barriers as the patient has.',
+    onPick:function(code){
+      if(draft.codes.indexOf(code) < 0) draft.codes.push(code);
+      drawPicked();
+    }
+  });
+
+  function drawPicked(){
+    $('#picked').innerHTML = draft.codes.map(function(c){
+      return '<span class="pick" data-band="'+c[0]+'">'+c+' <b>'+esc(CARD[c])+'</b>'+
+             '<button type="button" data-drop="'+c+'" aria-label="Remove '+c+'">&times;</button></span>';
+    }).join('');
+    $('#add').disabled = (draft.lane !== 'clean' && !draft.codes.length);
+    $('#add').textContent = draft.lane === 'clean' ? 'Add clean patient'
+      : (draft.codes.length ? 'Add patient with ' + draft.codes.length + ' barrier' + (draft.codes.length>1?'s':'')
+                            : 'Pick at least one barrier');
+  }
+
+  $('#picked').addEventListener('click', function(e){
+    var b = e.target.closest('[data-drop]'); if(!b) return;
+    draft.codes = draft.codes.filter(function(c){ return c !== b.getAttribute('data-drop') });
+    drawPicked();
+  });
+
+  $('#lanes').addEventListener('click', function(e){
+    var b = e.target.closest('.lane'); if(!b) return;
+    draft.lane = b.getAttribute('data-lane');
+    [].forEach.call($('#lanes').children, function(x){
+      x.setAttribute('aria-pressed', String(x === b));
+    });
+    $('#bwbox').hidden = draft.lane === 'clean';
+    $('#picked').hidden = draft.lane === 'clean';
+    if(draft.lane === 'clean') draft.codes = [];
+    drawPicked();
+  });
+
+  $('#add').addEventListener('click', function(){
+    if($('#add').disabled) return;
+    state.rows.push({
+      id: Date.now() + '' + Math.random().toString(36).slice(2,6),
+      team: $('#team').value,
+      lane: draft.lane,
+      room: $('#room').value.trim(),
+      codes: draft.codes.slice()
+    });
+    draft.codes = [];
+    $('#room').value = '';
+    W.clear();
+    save(); drawAll();
+    $('#room').focus();
+  });
+
+  /* ---------- rows ---------- */
+  function drawRows(){
+    var box = $('#rows');
+    if(!state.rows.length){
+      box.innerHTML = '<div class="empty-state">No patients yet. Pick a team, pick a lane, say or type the barrier.</div>';
+      return;
+    }
+    var byTeam = {};
+    state.rows.forEach(function(r){ (byTeam[r.team] = byTeam[r.team] || []).push(r) });
+    box.innerHTML = state.teams.filter(function(t){ return byTeam[t] }).map(function(t){
+      var rs = byTeam[t];
+      var cl = rs.filter(function(r){return r.lane==='clean'}).length;
+      return '<div class="tm"><h4><span>'+esc(t)+'</span><span>'+rs.length+' listed, '+cl+' clean</span></h4><ul class="rows">'+
+        rs.map(function(r){
+          return '<li class="row" data-lane="'+r.lane+'"><span class="dot"></span><span class="who">'+
+            (r.room ? '<span class="rm">'+esc(r.room)+'</span>' : '') +
+            (r.codes.length
+              ? '<span class="cs">'+r.codes.map(function(c){ return '<span data-band="'+c[0]+'" style="color:var(--bc)">'+c+'</span>' }).join('')+'</span>'
+              : '<span class="none">'+LANES[r.lane]+'</span>') +
+            '</span><button class="del" type="button" data-id="'+r.id+'" aria-label="Delete">&times;</button></li>';
+        }).join('')+'</ul></div>';
+    }).join('');
+  }
+  $('#rows').addEventListener('click', function(e){
+    var b = e.target.closest('[data-id]'); if(!b) return;
+    state.rows = state.rows.filter(function(r){ return r.id !== b.getAttribute('data-id') });
+    save(); drawAll();
+  });
+
+  /* ---------- report ---------- */
+  function ranked(excludeA1){
+    var c = counts(), out = [];
+    Object.keys(c.codes).forEach(function(k){
+      if(excludeA1 && k === 'A1') return;
+      out.push({code:k, n:c.codes[k], p:Math.round(c.codes[k]*100/c.coded)});
+    });
+    out.sort(function(a,b){ return b.n - a.n || (FREQ[b.code]||0)-(FREQ[a.code]||0) || a.code.localeCompare(b.code) });
+    return out;
+  }
+
+  /* Below ~30 coded barriers a single entry swings a percentage by double digits, so the
+     comparison would read as a trend when it is really one patient. Withhold it until then. */
+  var MIN_CMP = 30;
+  function delta(code, p, coded){
+    if(coded < MIN_CMP) return '<span class="delta flat">&ndash;</span>';
+    var o = OCT[code];
+    if(o === undefined) return '<span class="delta flat">new</span>';
+    var d = p - o;
+    if(d === 0) return '<span class="delta flat">same</span>';
+    return '<span class="delta '+(d>0?'up':'down')+'">'+(d>0?'+':'')+d+'</span>';
+  }
+
+  function mailText(){
+    var c = counts(), top = ranked(true).slice(0,10);
+    var a1 = c.codes.A1 || 0;
+    var d = new Date($('#date').value + 'T12:00:00');
+    var ds = isNaN(d) ? $('#date').value
+      : d.toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric'});
+    var L = [];
+    L.push('Team,');
+    L.push('');
+    L.push(ds + ', ' + $('#win').value + '. ' + c.teams + ' of ' + state.teams.length + ' teams reported ' + c.total + ' patients.');
+    L.push('');
+    L.push('Going home today: ' + c.clean + ' of ' + c.total + ', ' + c.home + '%.');
+    L.push('Contingent: ' + c.cont + '. Tomorrow or later: ' + c.tmrw + '.');
+    L.push('');
+    if(c.coded){
+      L.push('Barriers coded: ' + c.coded + ' across ' + Object.keys(c.codes).length + ' distinct codes.');
+      L.push('A1 was ' + a1 + ', ' + pct(a1, c.coded) + ' of all coded barriers.');
+      L.push('');
+      L.push('Top ' + top.length + ' excluding A1, as a share of all coded barriers:');
+      top.forEach(function(r,i){
+        L.push('  ' + (i+1) + '. ' + r.code + '  ' + CARD[r.code] + '  ' + r.n + ', ' + r.p + '%');
+      });
+    } else {
+      L.push('No barriers coded yet.');
+    }
+    if(c.coded && c.coded < MIN_CMP){
+      L.push('');
+      L.push('Small sample today at ' + c.coded + ' coded barriers, so I would not read the ranking as a trend yet.');
+    }
+    L.push('');
+    L.push('Jay');
+    return L.join('\n');
+  }
+
+  function drawReport(){
+    var c = counts(), pane = $('#pane-report');
+    if(!c.total){
+      pane.innerHTML = '<div class="empty-state">Nothing to report yet. Add patients on the Enter tab.</div>';
+      return;
+    }
+    var top = ranked(true).slice(0,10);
+    var a1 = c.codes.A1 || 0;
+    var max = top.length ? top[0].n : 1;
+    var bands = {A:0,B:0,C:0,D:0,E:0};
+    Object.keys(c.codes).forEach(function(k){ bands[k[0]] += c.codes[k] });
+
+    var h = '';
+    h += '<div class="card"><p class="sec-head"><span>Against the baseline boards</span><span>share going home</span></p>'+
+      '<div class="scroll"><table><tbody>'+
+      BASE.map(function(b){
+        var t = b.clean + b.cont + b.tmrw;
+        return '<tr><td>'+b.d+'</td><td class="n">'+t+' patients</td><td class="n">'+Math.round(b.clean*100/t)+'%</td></tr>';
+      }).join('')+
+      '<tr style="font-weight:600"><td>Today</td><td class="n">'+c.total+' patients</td><td class="n">'+c.home+'%</td></tr>'+
+      '</tbody></table></div></div>';
+
+    h += '<div class="card"><p class="sec-head"><span>Top 10 excluding A1</span><span>'+c.coded+' coded barriers</span></p>';
+    if(!top.length){ h += '<p class="hint">No barriers coded.</p>'; }
+    else{
+      h += '<div class="scroll"><table><thead><tr><th>Code</th><th>Barrier</th><th class="n">n</th><th class="n">%</th><th class="n">vs baseline</th><th></th></tr></thead><tbody>'+
+        top.map(function(r){
+          return '<tr data-band="'+r.code[0]+'"><td class="c">'+r.code+'</td><td>'+esc(CARD[r.code])+'</td>'+
+            '<td class="n">'+r.n+'</td><td class="n">'+r.p+'%</td><td class="n">'+delta(r.code, r.p, c.coded)+'</td>'+
+            '<td style="width:70px"><div class="bar" style="width:'+Math.round(r.n*100/max)+'%"></div></td></tr>';
+        }).join('')+'</tbody></table></div>';
+    }
+    h += '<p class="hint" style="margin-top:12px">A1 Not Medically Ready was written '+a1+' times, '+pct(a1,c.coded)+
+         ' of all coded barriers. It was 20% in the baseline period.' +
+         (c.coded < MIN_CMP ? ' The comparison column stays blank until ' + MIN_CMP + ' barriers are coded, because below that one entry moves a percentage by double digits.' : '') +
+         '</p></div>';
+
+    h += '<div class="card"><p class="sec-head"><span>Where the barriers sit</span></p><div class="scroll"><table><tbody>'+
+      Object.keys(bands).map(function(b){
+        return '<tr data-band="'+b+'"><td class="c">'+b+'</td><td>'+BANDS[b]+'</td><td class="n">'+bands[b]+'</td>'+
+          '<td class="n">'+pct(bands[b], c.coded)+'</td>'+
+          '<td style="width:90px"><div class="bar" style="width:'+(c.coded?Math.round(bands[b]*100/c.coded):0)+'%"></div></td></tr>';
+      }).join('')+'</tbody></table></div></div>';
+
+    h += '<div class="card"><p class="sec-head"><span>Send it</span></p>'+
+      '<div class="btns"><button class="btn prim" id="cpmail" type="button">Copy the email</button>'+
+      '<button class="btn" id="cptab" type="button">Copy as a table</button>'+
+      '<button class="btn" id="csv" type="button">Download CSV</button></div>'+
+      '<pre class="mail" id="mail">'+esc(mailText())+'</pre></div>';
+
+    pane.innerHTML = h;
+
+    $('#cpmail').onclick = function(){ copy(mailText(), this) };
+    $('#cptab').onclick  = function(){ copy(tableText(), this) };
+    $('#csv').onclick    = function(){ csv() };
+  }
+
+  function tableText(){
+    var top = ranked(true).slice(0,10), c = counts();
+    return 'Code\tBarrier\tn\t% of coded\n' + top.map(function(r){
+      return r.code + '\t' + CARD[r.code] + '\t' + r.n + '\t' + r.p + '%';
+    }).join('\n') + '\nA1\t' + CARD.A1 + '\t' + (c.codes.A1||0) + '\t' + pct(c.codes.A1||0, c.coded) + '%';
+  }
+
+  function copy(txt, btn){
+    var done = function(){ var o = btn.textContent; btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = o }, 1400) };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt, btn) });
+    } else fallback(txt, btn);
+  }
+  function fallback(txt, btn){
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); btn.textContent='Copied'; }catch(e){ btn.textContent='Select the text below'; }
+    document.body.removeChild(ta);
+  }
+
+  function csv(){
+    /* Room is deliberately absent. Nothing here identifies a patient. */
+    var head = 'Date,Window,Team,Lane,Codes,Barriers\n';
+    var q = function(s){ return '"' + String(s).replace(/"/g,'""') + '"' };
+    var body = state.rows.map(function(r){
+      return [$('#date').value, $('#win').value, q(r.team), LANES[r.lane],
+              q(r.codes.join(' ')), q(r.codes.map(function(c){return CARD[c]}).join('; '))].join(',');
+    }).join('\n');
+    var blob = new Blob([head + body], {type:'text/csv'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'discharge-barriers-' + $('#date').value + '-' + $('#win').value.toLowerCase() + '.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href) }, 2000);
+  }
+
+  /* ---------- tabs, teams, boot ---------- */
+  function tab(which){
+    $('#t-enter').setAttribute('aria-selected', String(which === 'enter'));
+    $('#t-report').setAttribute('aria-selected', String(which === 'report'));
+    $('#pane-enter').hidden = which !== 'enter';
+    $('#pane-report').hidden = which !== 'report';
+    if(which === 'report') drawReport();
+  }
+  $('#t-enter').onclick  = function(){ tab('enter') };
+  $('#t-report').onclick = function(){ tab('report') };
+
+  $('#editteams').onclick = function(){
+    $('#teamtext').value = state.teams.join('\n');
+    $('#teamed').hidden = !$('#teamed').hidden;
+  };
+  $('#saveteams').onclick = function(){
+    var t = $('#teamtext').value.split('\n').map(function(s){ return s.trim() }).filter(Boolean);
+    if(t.length){ state.teams = t; save(); fillTeams(); drawAll(); }
+    $('#teamed').hidden = true;
+  };
+  $('#cancelteams').onclick = function(){ $('#teamed').hidden = true };
+
+  function drawAll(){
+    drawTally(); drawRows(); drawPicked();
+    $('#teamhint').textContent = state.rows.length + ' entered';
+    if(!$('#pane-report').hidden) drawReport();
+  }
+
+  var d = new Date();
+  $('#date').value = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  $('#date').onchange = load;
+  $('#win').onchange = load;
+  $('#bwbox').hidden = false;
+  load();
+})();
+</script>
+</body></html>
