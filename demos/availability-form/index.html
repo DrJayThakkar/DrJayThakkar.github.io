@@ -369,7 +369,7 @@ const CONFIG = {
 
   // Roster: name + email. Empty email = type-it-in (email field stays editable).
   // Add/edit travel hospitalists here as the roster changes.
-  travel hospitalists: [
+  clinicians: [
     { name: "Abara, Chidi", email: "chidi.abara@meridianhealth.example" },
     { name: "Adeyemi, Rania", email: "rania.adeyemi@meridianhealth.example" },
     { name: "Alvarez, Teresa", email: "teresa.alvarez@meridianhealth.example" },
@@ -417,7 +417,7 @@ function init(){
     '<span class="meta">Deadline: ' + CONFIG.deadlineText + ' · please answer every question.</span>';
 
   // name type-ahead (privacy: no full list shown — names appear only as you type)
-  ROSTER = CONFIG.travel hospitalists.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  ROSTER = CONFIG.clinicians.slice().sort((a,b)=>a.name.localeCompare(b.name));
   const nameInput = document.getElementById('docName');
   nameInput.addEventListener('input', onNameInput);
   nameInput.addEventListener('focus', ()=>renderSuggest(nameInput.value));
