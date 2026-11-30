@@ -1,0 +1,4 @@
+
+# Session transcripts and agent state. These captured real names, employer
+# data and colleague emails; they must never enter a public repo.
+.claude/

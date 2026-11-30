@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operational workflows &mdash; Jay Thakkar, MD</title>
+<meta name="description" content="The twenty-four automated workflows that take a travelling hospitalist programme from availability request to published schedule, and the six that exist only to catch what the other eighteen get wrong.">
+<style>
+  :root{
+    --accent:#0F766E; --accent-soft:#2A9D8F; --accent-deep:#0B5A54;
+    --on-accent:#FFFFFF;
+    --paper:#F7F9FA; --surface:#FFFFFF; --raised:#EEF3F4;
+    --ink:#10232B; --ink-2:#3C5461; --ink-3:#6B8290;
+    --rule:#DCE4E7; --rule-2:#C3D0D5;
+    --font-ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --font-body:ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;
+    --font-code:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --accent:#5EC8BE; --accent-soft:#3FA7B0; --accent-deep:#9BE0D8;
+      --on-accent:#06201D;
+      --paper:#0D1619; --surface:#141F23; --raised:#1B292E;
+      --ink:#E6EEF0; --ink-2:#AFC2C9; --ink-3:#7F959E;
+      --rule:#223238; --rule-2:#2E4248;
+    }
+  }
+  :root[data-theme="dark"]{
+    --accent:#5EC8BE; --accent-soft:#3FA7B0; --accent-deep:#9BE0D8;
+    --on-accent:#06201D;
+    --paper:#0D1619; --surface:#141F23; --raised:#1B292E;
+    --ink:#E6EEF0; --ink-2:#AFC2C9; --ink-3:#7F959E;
+    --rule:#223238; --rule-2:#2E4248;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--font-ui);line-height:1.6;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px}
+  a{color:var(--accent);text-underline-offset:2px}
+  a:hover{color:var(--accent-deep)}
+
+  .back{display:inline-block;font-size:13.5px;font-weight:500;text-decoration:none;
+    color:var(--ink-3);margin:0 0 18px}
+  .back:hover{color:var(--accent)}
+
+  header.hero{padding:40px 0 34px;border-bottom:1px solid var(--rule)}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 10px}
+  h1{font-size:clamp(27px,5.6vw,38px);line-height:1.15;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
+  .role{font-size:clamp(15px,3.4vw,17px);color:var(--ink-2);margin:0 0 20px;font-weight:500}
+  .lede{font-family:var(--font-body);font-size:clamp(16.5px,3.6vw,18.5px);line-height:1.65;
+    color:var(--ink-2);margin:0 0 16px;max-width:62ch}
+  .lede strong{color:var(--ink);font-weight:600}
+  .lede:last-child{margin-bottom:0}
+
+  .note{margin:26px 0 0;background:var(--raised);border:1px solid var(--rule);
+    border-left:4px solid var(--accent);border-radius:10px;padding:15px 17px;
+    font-size:14.5px;line-height:1.62;color:var(--ink-2)}
+  .note b{color:var(--ink)}
+
+  section{padding:38px 0 6px}
+  h2{font-size:13px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--ink-3);margin:0 0 18px}
+  h2 em{font-style:normal;color:var(--accent)}
+
+  /* ---- the stage rail: the whole pipeline in one glance ---- */
+  .rail{display:flex;flex-wrap:wrap;align-items:stretch;gap:7px;margin:0 0 6px;padding:0;list-style:none}
+  .rail li{display:flex;align-items:center;gap:7px}
+  .rail a{display:flex;flex-direction:column;justify-content:center;gap:2px;
+    text-decoration:none;background:var(--surface);border:1px solid var(--rule);
+    border-radius:10px;padding:9px 13px;min-width:96px}
+  .rail a:hover{border-color:var(--accent);background:var(--raised)}
+  .rail .n{font-family:var(--font-code);font-size:10.5px;color:var(--ink-3);letter-spacing:.04em}
+  .rail .lbl{font-size:14px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+  .rail a:hover .lbl{color:var(--accent)}
+  .rail .arw{color:var(--rule-2);font-size:13px}
+  .rail li.check a{border-color:var(--accent-soft);border-style:dashed}
+  .railkey{margin:11px 0 0;font-size:13px;color:var(--ink-3)}
+  .railkey b{color:var(--ink-2);font-weight:600}
+
+  .stage-why{font-family:var(--font-body);font-size:16px;line-height:1.64;
+    color:var(--ink-2);margin:0 0 20px;max-width:64ch}
+  .stage-why strong{color:var(--ink);font-weight:600}
+
+  /* ---- one workflow ---- */
+  .wf{background:var(--surface);border:1px solid var(--rule);border-radius:12px;
+    padding:17px 19px 15px;margin:0 0 11px}
+  .wf:hover{border-color:var(--rule-2)}
+  .wf h3{margin:0 0 7px;font-size:16.5px;line-height:1.3;letter-spacing:-.01em;font-weight:650;
+    display:flex;align-items:baseline;gap:9px}
+  .wf h3 .idx{font-family:var(--font-code);font-size:11.5px;font-weight:500;color:var(--ink-3);
+    flex:none;min-width:18px}
+  .wf p{margin:0 0 11px;font-family:var(--font-body);font-size:15px;line-height:1.6;
+    color:var(--ink-2);max-width:64ch}
+  .wf p:last-of-type{margin-bottom:12px}
+  .wf .tags{margin-bottom:0}
+  .wf .tags.haslink{margin-bottom:12px}
+
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 13px;padding:0;list-style:none}
+  .tags li{font-family:var(--font-code);font-size:11.5px;color:var(--ink-3);
+    background:var(--raised);border:1px solid var(--rule);border-radius:5px;padding:2px 7px}
+
+  .links{display:flex;flex-wrap:wrap;gap:9px}
+  .btn{display:inline-block;font-size:13px;font-weight:600;text-decoration:none;
+    padding:6px 13px;border-radius:8px;border:1px solid var(--accent);
+    background:var(--accent);color:var(--on-accent)}
+  .btn:hover{background:var(--accent-deep);border-color:var(--accent-deep);color:var(--on-accent)}
+  .btn.ghost{background:transparent;color:var(--accent);border-color:var(--rule-2)}
+  .btn.ghost:hover{border-color:var(--accent);background:var(--raised);color:var(--accent)}
+
+  /* ---- the adjacent set ---- */
+  table.aside{width:100%;border-collapse:collapse;margin:0 0 6px;font-size:14.5px}
+  table.aside th{text-align:left;font-size:11.5px;font-weight:600;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--ink-3);padding:0 12px 8px 0;border-bottom:1px solid var(--rule)}
+  table.aside td{padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);
+    color:var(--ink-2);vertical-align:top;line-height:1.55}
+  table.aside td:first-child{color:var(--ink);font-weight:600;white-space:nowrap;padding-right:18px}
+  table.aside tr:last-child td{border-bottom:none}
+
+  .closing{background:var(--raised);border:1px solid var(--rule);border-radius:14px;
+    padding:22px 22px 18px;margin:0}
+  .closing p{margin:0 0 13px;font-family:var(--font-body);font-size:15.5px;line-height:1.63;
+    color:var(--ink-2);max-width:64ch}
+  .closing p:last-child{margin-bottom:0}
+  .closing strong{color:var(--ink);font-weight:600}
+
+  footer{margin-top:46px;border-top:1px solid var(--rule);padding:26px 0 54px;
+    font-size:14px;color:var(--ink-3)}
+  footer p{margin:0 0 7px}
+  footer a{font-weight:500}
+
+  @media (max-width:560px){
+    header.hero{padding:30px 0 26px}
+    .wf{padding:15px 15px 14px}
+    .rail .arw{display:none}
+    .rail a{min-width:0;flex:1 1 44%}
+    table.aside td:first-child{white-space:normal}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="back" href="../">&larr; Jay Thakkar, MD</a>
+    <p class="eyebrow">Operational workflows</p>
+    <h1>The pipeline behind the schedule</h1>
+    <p class="role">Thirty-seven automated workflows &middot; twenty-four of them one chain</p>
+    <p class="lede">
+      Publishing one month of coverage for a travelling hospitalist programme is not one task.
+      It is a chain of about two dozen, each handing off to the next, and every link is a place
+      where a clinician can be asked the wrong question, left off a grid, or sent to a hospital
+      they are not licensed for. I automated the chain rather than the tasks, so that
+      <strong>the handoffs are the part that cannot be forgotten</strong>.
+    </p>
+    <p class="lede">
+      What follows is the real shape of that pipeline: six stages, twenty-four workflows, and a
+      deliberate asymmetry &mdash; <strong>six of the twenty-four exist only to catch what the
+      other eighteen get wrong</strong>. That ratio is the whole argument. Automation that only
+      does the work faster just produces errors faster.
+    </p>
+    <p class="note">
+      <b>About the detail.</b> These run in production on real clinicians, real hospitals and
+      real credentialing records, which is my employer's work product and is not mine to publish.
+      Named here are the <b>function and the failure mode</b>, never the organisation, the sites
+      or the people. Where a technique is genuinely interesting on its own, it is rebuilt on
+      synthetic data and published in full in
+      <a href="https://github.com/DrJayThakkar/clinical-ops-ai">clinical-ops-ai</a>.
+    </p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <h2>The chain</h2>
+  <ul class="rail">
+    <li><a href="#intake"><span class="n">STAGE 1</span><span class="lbl">Intake</span></a><span class="arw">&rarr;</span></li>
+    <li><a href="#build"><span class="n">STAGE 2</span><span class="lbl">Build</span></a><span class="arw">&rarr;</span></li>
+    <li class="check"><a href="#audit"><span class="n">STAGE 3</span><span class="lbl">Audit</span></a><span class="arw">&rarr;</span></li>
+    <li class="check"><a href="#reconcile"><span class="n">STAGE 4</span><span class="lbl">Reconcile</span></a><span class="arw">&rarr;</span></li>
+    <li><a href="#distribute"><span class="n">STAGE 5</span><span class="lbl">Distribute</span></a><span class="arw">&rarr;</span></li>
+    <li><a href="#escalate"><span class="n">STAGE 6</span><span class="lbl">Escalate</span></a></li>
+  </ul>
+  <p class="railkey"><b>Dashed</b> stages produce no schedule. They exist to disagree with the
+  ones that do.</p>
+</section>
+
+<section id="intake">
+  <h2>Stage 1 <em>&middot;</em> Intake &mdash; ask, chase, confirm</h2>
+  <p class="stage-why">
+    Everything downstream is a function of what people submitted, so the cheapest possible place
+    to fix an error is before it is stored. Three of these five workflows are not about collecting
+    availability at all. They are about <strong>finding out, while it is still cheap, that the
+    collection went wrong</strong>.
+  </p>
+
+  <div class="wf">
+    <h3><span class="idx">01</span>Availability request</h3>
+    <p>
+      Two populations, two mailboxes, two forms. Clinicians already working get the request at
+      their work address. Clinicians who have accepted an offer but not yet started do not have a
+      work address yet, so they get a different form at a personal one. Sending either group the
+      other's form produces a response the grid cannot read, so the split is driven off the roster
+      rather than off memory.
+    </p>
+    <ul class="tags"><li>roster-driven routing</li><li>two-population split</li><li>bulk send</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">02</span>Rules-enforcing availability form</h3>
+    <p>
+      The intake surface itself. A survey tool cannot express "at least this many available days,
+      no more than this many consecutive, and rank the shift types you will take", so half the
+      responses used to break the rules and the breakage was only discovered during the build.
+      This form enforces them at the point of entry and shows a running tally, so the submitter
+      learns they are short before they submit rather than a week later.
+    </p>
+    <ul class="tags haslink"><li>client-side rule engine</li><li>calendar UI</li><li>single file, no build</li></ul>
+    <div class="links"><a class="btn ghost" href="../demos/availability-form/">Open the demo</a></div>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">03</span>Non-submitter chase</h3>
+    <p>
+      Who has not answered is a diff, not a recollection. The roster is differenced against
+      <em>both</em> response workbooks, because the two populations submit to separate forms with
+      separate rosters and a name present in one is routinely absent from the other. Each
+      outstanding person gets their own correct form link; the coordinator gets the remaining list
+      in time to work the phone before the cutoff.
+    </p>
+    <ul class="tags"><li>set difference</li><li>per-person templating</li><li>deadline-aware</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">04</span>Read-back confirmation</h3>
+    <p>
+      The highest-yield step in the whole pipeline, and the one that looks most like wasted
+      effort. Every submitter is emailed a colour-coded calendar of exactly what the system
+      believes they said, clearly labelled as <em>not</em> the schedule, with their own rule
+      violations flagged back to them while the form is still open. It re-sends automatically when
+      someone edits.
+    </p>
+    <p>
+      A form confirms that a response was received. It cannot confirm that the response means what
+      the person intended. Read-back is how a mis-click gets caught by the only person who can
+      actually tell &mdash; and it has caught entries that would otherwise have read as a whole
+      month off.
+    </p>
+    <ul class="tags"><li>round-trip verification</li><li>per-person calendar render</li><li>edit detection</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">05</span>Holiday commitment collection</h3>
+    <p>
+      A separate, once-a-year intake with a different shape: commit to at least two of the three
+      major holidays. It runs across three audiences at once &mdash; current clinicians, incoming
+      ones, and a single site's own local team &mdash; which is three different recipient lists
+      built from three different sources for one form.
+    </p>
+    <ul class="tags"><li>constraint capture</li><li>multi-audience</li></ul>
+  </div>
+</section>
+
+<section id="build">
+  <h2>Stage 2 <em>&middot;</em> Build &mdash; turn responses into a grid</h2>
+  <p class="stage-why">
+    The build is the step everyone pictures when they say "scheduling", and it is the smallest
+    part of the work. Three workflows, because a month gets built at three different altitudes:
+    the whole programme, one hospital, and the row-level format the scheduling system will accept.
+  </p>
+
+  <div class="wf">
+    <h3><span class="idx">06</span>Monthly coverage grid</h3>
+    <p>
+      The core build. Both availability exports in, one colour-coded day grid out, with that
+      month's assignment decisions applied on top &mdash; moves between sites, sites added, sites
+      dropped. Handles the things that quietly corrupt a grid built by hand: a clinician who
+      submitted twice, a 30-day month following a 31-day one, and a site band that has to grow or
+      shrink without breaking the rows beneath it.
+    </p>
+    <ul class="tags"><li>deduplication</li><li>grid generation</li><li>structural edits</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">07</span>Single-site grid</h3>
+    <p>
+      The same idea for one hospital's own team, where the output is a working draft rather than a
+      publication: most-preferred, available and requested-off rendered as colour, each cell
+      carrying that person's top-ranked shift type, with tally rows underneath. It is built to be
+      calibrated by hand afterwards, because a single site's local constraints are not all
+      writable as rules.
+    </p>
+    <ul class="tags"><li>preference encoding</li><li>tally rows</li><li>human-in-the-loop</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">08</span>Bulk load into the scheduling system</h3>
+    <p>
+      The finished month has to get into the commercial scheduling platform, which accepts a CSV
+      in an exact template. This maps shift types to the platform's slot names, splits physicians
+      from advanced practice providers, handles weekday and weekend teaching rows and the night
+      rotation, and preserves team continuity across the month boundary &mdash; where a stretch
+      that began in the previous month is the easiest thing in the file to get wrong.
+    </p>
+    <ul class="tags"><li>format mapping</li><li>boundary continuity</li><li>bulk import</li></ul>
+  </div>
+</section>
+
+<section id="audit">
+  <h2>Stage 3 <em>&middot;</em> Audit &mdash; disagree with the build</h2>
+  <p class="stage-why">
+    Nothing in this stage produces a schedule. Each of these three re-derives an answer the build
+    already gave, from a different source, and reports where the two disagree. <strong>An audit
+    that uses the build's own data cannot find the build's own mistakes.</strong>
+  </p>
+
+  <div class="wf">
+    <h3><span class="idx">09</span>Coverage audit &mdash; did anyone get dropped</h3>
+    <p>
+      Pulls the published grid back down and cross-checks its names against two independent lists:
+      everyone on the roster, and everyone who actually submitted availability that month. Someone
+      who submitted and does not appear is the expensive failure &mdash; they have held the month
+      open and will not be paid for it &mdash; and it is invisible from inside the build, which
+      has no way to know a row is missing.
+    </p>
+    <p>
+      Most of the engineering here is suppressing false alarms. Names arrive formatted four
+      different ways across the sources, so the comparison normalises before it accuses, or the
+      real miss drowns in noise.
+    </p>
+    <ul class="tags"><li>independent re-derivation</li><li>name normalisation</li><li>false-positive control</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">10</span>Posted-versus-intended audit</h3>
+    <p>
+      Checks what the scheduling platform is actually showing against what the source workbook
+      said it should show. The platform is login-gated and has no usable export, so the audit
+      works from a printed PDF: it parses that back into a day-by-shift-by-person grid, maps the
+      platform's shift codes to the workbook's, and reports four categories &mdash; wrong shift
+      type, in the workbook only, on the platform only, and genuinely unfilled.
+    </p>
+    <p>
+      Parsing a PDF layout is where this gets interesting, and where it taught me the most. A
+      broken parser does not announce itself with a low agreement score; it announces itself with
+      a plausible one, because agreement is only ever computed over the cells it managed to find.
+      That finding is written up with the failing parsers side by side in the public repository.
+    </p>
+    <ul class="tags haslink"><li>PDF layout parsing</li><li>reconciliation</li><li>silent-failure detection</li></ul>
+    <div class="links"><a class="btn ghost" href="https://drjaythakkar.github.io/clinical-ops-ai/">Read the write-up</a></div>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">11</span>Capacity audit</h3>
+    <p>
+      Looks backwards and forwards at one two-campus site: how many shifts the visiting clinicians
+      actually worked last month, who among the names on the schedule is visiting rather than
+      local staff, and whether next month's assigned visitors will fit given the local team's own
+      load. Answers the question a site asks before it asks for more people &mdash; is the gap
+      real, or is it a distribution problem.
+    </p>
+    <ul class="tags"><li>utilisation analysis</li><li>cohort separation</li><li>forward fit</li></ul>
+  </div>
+</section>
+
+<section id="reconcile">
+  <h2>Stage 4 <em>&middot;</em> Reconcile &mdash; keep the records honest</h2>
+  <p class="stage-why">
+    The schedule is not the only record of where a clinician is working. There is a tracker, a
+    mirror of the tracker, and a credentialing file, and every one of them is consulted by
+    somebody making a decision. They drift. These three workflows treat the schedule as the source
+    of truth and drag the rest back to it &mdash; <strong>proposing, never applying</strong>, because
+    a sync that writes silently is a sync that will one day silently write something wrong.
+  </p>
+
+  <div class="wf">
+    <h3><span class="idx">12</span>Three-way sync</h3>
+    <p>
+      Keeps the monthly workbook, the assignments tracker and the tracker's spreadsheet mirror in
+      lockstep after any edit to any of them. Reads the workbook as authoritative, proposes the
+      tracker changes for a human to approve, and refreshes the mirror from the tracker in the
+      same pass so the three never settle into a stable disagreement.
+    </p>
+    <ul class="tags"><li>source-of-truth ordering</li><li>propose-then-apply</li><li>idempotent</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">13</span>Tracker field sync</h3>
+    <p>
+      The narrower monthly case: bring one field &mdash; current primary assignment &mdash; into
+      line with the month that just published. It prints the diff and stops. The approval step is
+      not politeness; a wrong primary assignment is what later routes somebody to a hospital they
+      are not credentialed for.
+    </p>
+    <ul class="tags"><li>diff-then-confirm</li><li>single-field scope</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">14</span>Credential and licensing lookup</h3>
+    <p>
+      Answers "can this clinician work at this hospital next month" by reconciling four sources
+      that each hold only part of the answer, and that disagree. Applies the interstate licensure
+      compact rules, and carries the reporting lag explicitly, so a status that is merely stale is
+      not reported as a blocker &mdash; which is how a deployable clinician gets stood down for a
+      month over a record nobody refreshed.
+    </p>
+    <ul class="tags"><li>multi-source reconciliation</li><li>rules engine</li><li>staleness modelling</li></ul>
+  </div>
+</section>
+
+<section id="distribute">
+  <h2>Stage 5 <em>&middot;</em> Distribute &mdash; one month, six audiences</h2>
+  <p class="stage-why">
+    A published schedule is read by people with incompatible questions. A programme director wants
+    one hospital. A clinician wants their own dates and nothing else. An approver wants only what
+    changed since they last looked. Sending everyone the same spreadsheet means five of the six
+    audiences do the extraction themselves, by hand, every month &mdash; so the pipeline does the
+    extraction instead.
+  </p>
+
+  <div class="wf">
+    <h3><span class="idx">15</span>Programme-wide publication</h3>
+    <p>
+      The month goes out to roughly ninety coordinators, schedulers and directors as a view-only
+      link, with the recipient list carried forward from the previous month so it does not decay.
+      View-only matters: a downloaded copy becomes somebody's private source of truth within a
+      week, and then diverges.
+    </p>
+    <ul class="tags"><li>scoped sharing link</li><li>list carry-forward</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">16</span>Change recap to the approver</h3>
+    <p>
+      The person who signs off on the schedule does not need the schedule. They need the
+      delta &mdash; assignment moves and availability changes, as a table, since they last saw it.
+      A recap short enough to actually read is what makes a sign-off meaningful rather than
+      ceremonial.
+    </p>
+    <ul class="tags"><li>changeset extraction</li><li>approver-scoped</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">17</span>Per-clinician schedule email</h3>
+    <p>
+      Each person gets their own month as a calendar, with shift-type breakdown, totals and the
+      legend, rather than a grid in which they must find their own row. Built from the same
+      workbook, so it cannot describe a different month than the one that published.
+    </p>
+    <ul class="tags"><li>per-person render</li><li>single source</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">18</span>Per-clinician text messages</h3>
+    <p>
+      The same content as a copy-paste document of individual messages, because a text gets read
+      on a ward and an email does not. Decodes the shift codes and collapses consecutive dates
+      into ranges, so the message is three lines instead of fourteen.
+    </p>
+    <ul class="tags"><li>run-length collapsing</li><li>channel fit</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">19</span>Per-director availability recap</h3>
+    <p>
+      Sent before the schedule rather than after it. A site's medical director gets the submitted
+      availability for the clinicians assigned to them &mdash; off days, preferences, shift-count
+      bounds, stretch limits, comments &mdash; so they can start their own local schedule without
+      waiting on the programme-wide one.
+    </p>
+    <ul class="tags"><li>recipient-scoped slice</li><li>upstream delivery</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">20</span>Coverage map</h3>
+    <p>
+      The spreadsheet rendered geographically, sized by how many clinicians each site has and
+      searchable by hospital or by name. "Who is at my hospital this month" becomes a click
+      instead of a scroll through several hundred rows.
+    </p>
+    <ul class="tags haslink"><li>spreadsheet to map</li><li>generated artefact</li></ul>
+    <div class="links"><a class="btn ghost" href="../demos/csc-map/">Open the demo</a></div>
+  </div>
+</section>
+
+<section id="escalate">
+  <h2>Stage 6 <em>&middot;</em> Escalate &mdash; what the audits found</h2>
+  <p class="stage-why">
+    A finding that nobody routes is a finding that did not happen. This stage turns the output of
+    stages three and four into something with a named owner and a date, and it is where the
+    pipeline stops being code and starts being a conversation with a colleague &mdash; so these
+    four draft, and a person sends.
+  </p>
+
+  <div class="wf">
+    <h3><span class="idx">21</span>Non-compliance escalation</h3>
+    <p>
+      Drafts the escalation when an assignment is genuinely out of policy: below the monthly hour
+      minimum at the primary site, secondary shifts picked up before the primary minimum is met, a
+      site the clinician is not licensed or credentialed for, or an assignment change that skipped
+      the required notice. Routes to the correct director pair, which differs by which rule broke.
+    </p>
+    <ul class="tags"><li>policy evaluation</li><li>routing rules</li><li>drafts, never sends</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">22</span>Licensing chase and expiry reminders</h3>
+    <p>
+      Per-person chase emails from the credentialing tracker, with the tone chosen by how long ago
+      the application actually reached the clinician &mdash; firm, gentle, or tailored. The same
+      words at week one and week eight are wrong in one direction or the other, and chasing people
+      who are not actually late is how a chase stops working.
+    </p>
+    <ul class="tags"><li>age-based tone</li><li>per-person drafting</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">23</span>Roster offboarding</h3>
+    <p>
+      When someone leaves, removes them from every place their name lives &mdash; the live
+      workbook, every mailing roster, and the reconciliation scripts &mdash; in one pass. Partial
+      offboarding is the failure that is invisible for exactly one month and then embarrassing: a
+      request email to someone who resigned, or a departed name sitting in a coverage audit.
+    </p>
+    <ul class="tags"><li>fan-out deletion</li><li>referential cleanup</li></ul>
+  </div>
+
+  <div class="wf">
+    <h3><span class="idx">24</span>Meeting action tracker</h3>
+    <p>
+      Turns the monthly assignment meeting into one row per clinician with workflow stages as
+      columns, each column an owner lane, and carries the previous month's unclosed items forward
+      so they cannot quietly disappear. Exports as a table the admin team can tick off in place.
+    </p>
+    <ul class="tags"><li>carry-forward state</li><li>owner lanes</li></ul>
+  </div>
+</section>
+
+<section>
+  <h2>Beside the pipeline</h2>
+  <p class="stage-why">
+    Thirteen more workflows that are not part of the monthly chain. They are here for honesty
+    about the count, and because two of them &mdash; redaction and reference forms &mdash; are the
+    ones with the sharpest constraints.
+  </p>
+  <table class="aside">
+    <thead><tr><th>Workflow</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Screenshot redaction</td><td>Removes patient identifiers from clinical screenshots and assembles the de-identified set into a visual guide. Every output is re-opened and re-inspected after redaction, because a redaction you did not look at is a redaction you did not do.</td></tr>
+      <tr><td>Reference forms</td><td>Completes a physician reference form a colleague has sent, and returns it on the original thread with the document attached.</td></tr>
+      <tr><td>Contact list build</td><td>Alphabetised contact list from the monthly schedule plus incoming clinicians, delivered as a table and a phone-importable contact file.</td></tr>
+      <tr><td>Site contact export</td><td>The same for one hospital, merged across months and deduplicated, with credentials appended and numbers normalised.</td></tr>
+      <tr><td>Patient care card</td><td>Print-ready bedside card, one per clinician, with a photo, an introduction, and a write-in line for the patient's own reason for admission.</td></tr>
+      <tr><td>Orientation deck</td><td>Builds a new-provider orientation deck for a hospital that is starting up, by adapting an existing template in place.</td></tr>
+      <tr><td>Go-live checklist</td><td>Edits a shared task document in place and writes it back, so existing links and access survive the edit.</td></tr>
+      <tr><td>Achievement deck</td><td>Presentation of programme results, including an hours-returned analysis of this automation.</td></tr>
+      <tr><td>Onsite time tracking</td><td>Fills the monthly non-clinical hours sheet from the calendar, by category, under a rule that excludes clinical time entirely.</td></tr>
+      <tr><td>Schedule PDF cleanup</td><td>Strips the viewer's own-shift highlight from an exported schedule PDF so it renders neutrally, and renames each file by its month.</td></tr>
+      <tr><td>Capability onboarding</td><td>Introduces a colleague to the tooling, pitched to what that person would actually use it for.</td></tr>
+      <tr><td>Workstation setup</td><td>Two machine-admin workflows: a one-click launcher, and a boot-time startup audit and cleanup.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>What this is an argument for</h2>
+  <div class="closing">
+    <p>
+      The interesting number here is not thirty-seven. It is <strong>six out of
+      twenty-four</strong> &mdash; a quarter of the pipeline spending its entire effort
+      contradicting the other three quarters, producing no schedule, saving no time, and earning
+      its place purely by catching things.
+    </p>
+    <p>
+      That ratio came out of being wrong. Early on I automated the obvious steps: send the form,
+      build the grid, mail the result. It worked, and the errors it produced were worse than the
+      manual ones, because they were produced faster, in volume, and with the authority of having
+      come out of a system. A clinician left off a grid by hand gets noticed by the clinician. A
+      clinician left off by a script gets noticed in week three.
+    </p>
+    <p>
+      So the design rule became: <strong>every automated step that writes something gets a
+      separate step that re-derives it from a different source and disagrees.</strong> Read-back
+      against the submitter. Coverage audit against the roster. Posted-versus-intended against the
+      platform's own output. Three-way sync against the records. None of them trust the step
+      upstream, and the ones that write anything consequential stop and ask a human first.
+    </p>
+    <p>
+      The same argument, with the code and the measurements attached, is in
+      <a href="https://github.com/DrJayThakkar/clinical-ops-ai">clinical-ops-ai</a> &mdash;
+      including the parser that scored 87% agreement while silently discarding three quarters of
+      the schedule.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="padding:0">
+    <p>Built and maintained by Jay Thakkar, MD.</p>
+    <p><a href="../">Portfolio</a> &middot; <a href="https://github.com/DrJayThakkar">github.com/DrJayThakkar</a></p>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

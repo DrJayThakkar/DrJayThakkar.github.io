@@ -127,18 +127,45 @@
     <h3><a href="https://github.com/DrJayThakkar/clinical-ops-ai">clinical-ops-ai</a></h3>
     <p class="kicker">Python, standard library only &middot; documented and tested</p>
     <p>
-      Three problems from my own service, solved end to end on synthetic data. A
+      Five problems from my own service, solved end to end on synthetic data. A
       constraint-based scheduler that fills a month of shifts against availability, consecutive-day
       caps and coverage minimums. A schedule-equity audit that measures whether weekend load and
-      honoured days off are actually distributed fairly, rather than assumed to be. And a
+      honoured days off are actually distributed fairly, rather than assumed to be. A
       discharge-barrier classifier that turns the phrase a clinician would say out loud into the
-      code the throughput report counts.
+      code the throughput report counts. A reconciler that compares a posted schedule against the
+      one that was intended &mdash; and shows why three of its four parsers report a healthy
+      agreement score while silently dropping most of the month. And a rotation that shares out an
+      unwanted duty by the share it would create rather than the count somebody already holds.
     </p>
-    <ul class="tags"><li>constraint solving</li><li>fairness auditing</li><li>text classification</li><li>no dependencies</li></ul>
+    <ul class="tags"><li>constraint solving</li><li>fairness auditing</li><li>text classification</li><li>PDF reconciliation</li><li>no dependencies</li></ul>
     <div class="links">
       <a class="btn" href="https://drjaythakkar.github.io/clinical-ops-ai/">Read the write-up</a>
       <a class="btn ghost" href="https://github.com/DrJayThakkar/clinical-ops-ai">Source on GitHub</a>
     </div>
+  </div>
+</section>
+
+<section>
+  <h2>Operational workflows</h2>
+
+  <div class="card">
+    <h3><a href="workflows/">The pipeline behind the schedule</a></h3>
+    <p class="kicker">37 automated workflows &middot; 24 of them one chain</p>
+    <p>
+      Publishing one month of coverage is not one task but a chain of about two dozen, each
+      handing off to the next, and every link is somewhere a clinician can be asked the wrong
+      question, left off a grid, or sent to a hospital they are not licensed for. This is the
+      whole chain written out: intake, build, audit, reconcile, distribute, escalate.
+    </p>
+    <p>
+      The asymmetry is the point. Six of the twenty-four produce no schedule at all &mdash; they
+      re-derive what an earlier step already decided, from a different source, and report the
+      disagreement. I added them after learning the hard way that automating the obvious steps
+      first just produces the same errors faster, in volume, and with the authority of having come
+      out of a system.
+    </p>
+    <ul class="tags"><li>pipeline design</li><li>independent verification</li><li>propose-then-apply</li><li>failure modes</li></ul>
+    <div class="links"><a class="btn" href="workflows/">See the pipeline</a></div>
   </div>
 </section>
 
